@@ -1,24 +1,43 @@
 # Report Template for Arquitectura Software Analyzer
 
-Use this exact structure for the final report (Deep Mode). Keep language matching the user (Spanish or English).
+Use this exact structure. Section titles, header keys, principle names, and rank tokens stay **English** (the scorer parses them). Write the narrative (verdict, evidence, recommendations, roadmap) in the language of the request. Rank tokens: `Excellent` / `Good` / `Fair` / `Poor` — `references/scoring.md`. Numbers live only in `references/` — never invent them.
 
-## 1. Executive Summary
-- **Project**: [path or name]
-- **Overall Score**: X.X / 10
-- **Rank**: Excellent / Good / Fair / Poor
-- **Verdict**: 1-3 sentences summarizing architectural health and main recommendation.
+```markdown
+# Arquitectura Software Analyzer Report
 
-## 2. Quantitative Snapshot
-(From project_scanner.py)
+**Project:** [path]
+**Date:** [today]
+**Audit mode:** [Deep / Quick]
+**Overall Score:** X.X / 10
+**Rank:** [Excellent | Good | Fair | Poor]
+**Evidence coverage:** NN%
+
+## Executive Summary
+- 3 strengths
+- 3 critical weaknesses
+- 1–2 sentence verdict (copy the Rank header computed by `score_report.py`; do not invent a second rank)
+
+## Quantitative Snapshot
+(From project_scanner.py — real output only)
 - Languages & estimated LOC: ...
 - Frameworks / Stack: ...
 - Test ratio: ...
 - Top hotspots (files >400 LOC or largest by LOC): ...
 - Architecture folders present: ...
 - Documentation signals: README / docs / ADRs
-- Other notable metrics (imports, infra, monorepo...): ...
 
-## 3. Scorecard
+## Score census
+| Band | Count |
+|------|-------|
+| 9–10 | |
+| 7–8 | |
+| 5–6 | |
+| 3–4 | |
+| 0–2 | |
+
+Counts must sum to 15.
+
+## Scorecard
 
 | # | Principle | Score (0-10) | Key Evidence | Recommendation |
 |---|-----------|--------------|--------------|----------------|
@@ -38,13 +57,15 @@ Use this exact structure for the final report (Deep Mode). Keep language matchin
 | 14 | Domain Alignment & Business Logic Separation | | | |
 | 15 | Stack-Specific Best Practices | | | |
 
-## 4. Strengths
-- (3-5 bullets with concrete file/path evidence)
+Scores are integers 0–10. Empty evidence → score conservatively; do not invent files. `scripts/score_report.py` recomputes overall and rank from this table.
 
-## 5. Weaknesses & Risks
+## Strengths
+- (3–5 bullets with concrete file/path evidence)
+
+## Weaknesses & Risks
 - (Prioritized, with impact)
 
-## 6. Prioritized Roadmap
+## Prioritized Roadmap
 ### P0 – Quick Wins (high leverage, low effort)
 - ...
 
@@ -55,12 +76,12 @@ Use this exact structure for the final report (Deep Mode). Keep language matchin
 - ...
 (For each item: what / why / effort S-M-L)
 
-## 7. Domain / Stack Specific Notes
+## Domain / Stack Specific Notes
 (AI/agent systems, framework-specific patterns, monorepo concerns, etc.)
 
-## 8. Visual Suggestions
+## Visual Suggestions
 - Recommend C4 Context / Container / Component diagrams.
 - Offer Mermaid code if useful.
+```
 
----
 After the report offer: deeper dive on any principle, concrete refactor proposal, diagram generation, or migration plan.

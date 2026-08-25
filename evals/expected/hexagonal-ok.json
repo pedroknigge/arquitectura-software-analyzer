@@ -1,0 +1,11 @@
+{
+  "fixture": "hexagonal-ok",
+  "floors": {
+    "separation of concerns": 7,
+    "high cohesion": 7,
+    "low coupling": 7,
+    "dependency inversion & ioc": 7,
+    "single responsibility (arch)": 7,
+    "testability & observability": 6
+  }
+}

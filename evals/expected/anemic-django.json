@@ -1,0 +1,9 @@
+{
+  "fixture": "anemic-django",
+  "ceilings": {
+    "high cohesion": 5,
+    "domain alignment & business logic separation": 4,
+    "single responsibility (arch)": 5,
+    "encapsulation & abstraction": 5
+  }
+}

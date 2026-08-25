@@ -1,4 +1,13 @@
 .DS_Store
+*.swp
+.idea/
+.vscode/
+.env
+.env.*
 __pycache__/
 *.pyc
 *.pyo
+.venv/
+arquitectura-audit-report.md
+arquitectura-audit-report.html
+arquitectura-audit-report.json

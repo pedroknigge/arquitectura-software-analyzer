@@ -1,0 +1,23 @@
+name: arquitectura-score
+description: Recompute architecture report overall and rank from the 15 principle scores
+inputs:
+  report:
+    description: Path to arquitectura-audit-report.md
+    required: false
+    default: arquitectura-audit-report.md
+  json:
+    description: Optional JSON output path
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - name: Score
+      shell: bash
+      run: |
+        set -euo pipefail
+        args=("${{ inputs.report }}")
+        if [ -n "${{ inputs.json }}" ]; then
+          args+=(--json "${{ inputs.json }}")
+        fi
+        python3 "${{ github.action_path }}/scripts/score_report.py" "${args[@]}"

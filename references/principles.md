@@ -1,6 +1,10 @@
 # Core Software Architecture Principles — Detailed Reference
 
-This document defines the 15 principles used by the Arquitectura Software Analyzer skill. For each principle you will find:
+This document is the only home for **principle definitions**, indicators, anti-patterns, detection guidance, and **per-principle** 0–10 anchors.
+
+Overall formula, rank bands (Excellent / Good / Fair / Poor), the shared 0–10 scale language, and “simple average is the contract” live in `references/scoring.md`. Do not invent weights or overall arithmetic here.
+
+For each principle you will find:
 
 - **Definition**: Concise explanation grounded in standards (IEEE 42010, ISO 25010 quality attributes, SOLID extended to architecture, Clean Architecture, DDD, etc.).
 - **Why it matters**: Impact on long-term success (maintainability, cost, scalability, risk reduction).
@@ -472,9 +476,9 @@ Use this as the single source of truth during analysis. Cross-reference with pro
 
 1. For each principle, read the relevant section.
 2. Gather objective evidence from the codebase using tools.
-3. Score honestly based on the anchors.
-4. Provide specific file references in your report.
-5. Consider project context and maturity — a 6-month MVP will score differently from a 5-year mature platform, but the principles remain the same.
+3. Score an **integer 0–10** from the anchors here. Overall and rank come from `references/scoring.md` via `scripts/score_report.py` — do not reweight.
+4. Provide specific file references in your report. Do not invent files.
+5. Consider project context and maturity in the **prose** — a 6-month MVP will read differently from a 5-year platform; the formula does not change.
 6. When principles conflict (e.g., extreme low coupling can hurt performance), note the trade-off and how the project handled it.
 
 This reference ensures consistent, high-quality, repeatable architecture evaluations across any project.
@@ -514,4 +518,4 @@ Use scanner `frameworks_and_stack` AI signals + `architecture_folders` + import 
 - Batching, async, and queueing for high-volume inference or heavy computation.
 
 ### Using the Enhanced Scanner
-Always run `scripts/project_scanner.py` first. Its quantitative outputs (languages_by_loc, test_ratio, files_over_400_loc or equivalent, architecture_folders, frameworks_and_stack, python_import_hints, documentation signals) provide objective evidence especially for principles 1–4, 8, 12, 13 and 15. Prefer these metrics over pure subjective judgment when available.
+Always run `python3 <this-skill>/scripts/project_scanner.py <path> --json` first. Its quantitative outputs (languages_by_loc, test_ratio, files_over_400_loc or equivalent, architecture_folders, frameworks_and_stack, python_import_hints, documentation signals) provide objective evidence especially for principles 1–4, 8, 12, 13 and 15. Prefer these metrics over pure subjective judgment when available.

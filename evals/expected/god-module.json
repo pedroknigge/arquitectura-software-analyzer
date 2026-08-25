@@ -1,0 +1,11 @@
+{
+  "fixture": "god-module",
+  "ceilings": {
+    "separation of concerns": 4,
+    "high cohesion": 4,
+    "single responsibility (arch)": 4,
+    "low coupling": 5,
+    "maintainability, evolvability & tech debt": 5,
+    "domain alignment & business logic separation": 5
+  }
+}
