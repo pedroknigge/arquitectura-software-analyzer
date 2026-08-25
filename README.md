@@ -8,13 +8,27 @@ npx skills add pedroknigge/arquitectura-software-analyzer -g -y
 
 [![skills.sh](https://skills.sh/b/pedroknigge/arquitectura-software-analyzer)](https://skills.sh/pedroknigge/arquitectura-software-analyzer)
 
+```
+    ┌─────────────────────────────────┐
+    │  ▓▓▓▓   presentation            │
+    │  ▒▒▒▒   application             │
+    │  ░░░░   domain                  │
+    │  ████   infrastructure          │
+    └─────────────────────────────────┘
+           a r q u i t e c t u r a
+              ── analyzer ──
+         rank the layers, not the vibes
+```
+
 Pre-1.0 (`0.1.0`). An Agent Skill with a deterministic scorer. Not a production certification and not a layer linter.
 
 The agent inspects a local tree, runs `scripts/project_scanner.py`, scores fifteen principles (SoC, coupling, cohesion, DIP, DDD, …), and writes a scorecard. `scripts/score_report.py` recomputes overall (simple average) and rank. The HTML renderer styles the markdown; it does not score.
 
+Ranks stay English: **Excellent** · **Good** · **Fair** · **Poor**.
+
 Install once. It lands in every coding agent the [Skills CLI](https://github.com/vercel-labs/skills) finds (Grok, Claude Code, Cursor, Codex, Windsurf, Copilot, Gemini CLI, and 70+ more).
 
-## Install (all your agents, all projects)
+## 📦 Install (all your agents, all projects)
 
 ```bash
 npx skills add pedroknigge/arquitectura-software-analyzer -g -y
@@ -24,7 +38,7 @@ npx skills add pedroknigge/arquitectura-software-analyzer -g -y
 
 This repo is a valid Agent Skill (`SKILL.md` at the root) per [agentskills.io](https://agentskills.io/specification).
 
-## Update
+## 🔄 Update
 
 ```bash
 npx skills update arquitectura-software-analyzer -g -y
@@ -36,7 +50,7 @@ Or update every installed skill:
 npx skills update -g -y
 ```
 
-## Use
+## 🧭 Use
 
 In any supported agent:
 
@@ -53,21 +67,21 @@ The skill body is English. The report **narrative** matches the user’s languag
 
 Every pass writes markdown + JSON at the audited project root (HTML opens only on an interactive TTY):
 
-- `arquitectura-audit-report.md` — evidence report
-- `arquitectura-audit-report.json` — computed overall / rank / scores
-- `arquitectura-audit-report.html` — styled twin
+- `arquitectura-audit-report.md` — 📋 evidence report
+- `arquitectura-audit-report.json` — 🧮 computed overall / rank / scores
+- `arquitectura-audit-report.html` — 🖥 styled twin
 
 `scripts/score_report.py` recomputes the math. `scripts/compare-eval.py --baseline` diffs new low scores.
 
 Planted fixtures: `evals/`. Worked HTML: `docs/example-report.html`.
 
-## One-off without installing
+## ⚡ One-off without installing
 
 ```bash
 npx skills use pedroknigge/arquitectura-software-analyzer
 ```
 
-## Manual copy (no Node)
+## 📁 Manual copy (no Node)
 
 ```bash
 git clone https://github.com/pedroknigge/arquitectura-software-analyzer.git ~/.grok/skills/arquitectura-software-analyzer
@@ -75,7 +89,7 @@ git clone https://github.com/pedroknigge/arquitectura-software-analyzer.git ~/.g
 
 Symlink or copy that folder into the skills directory of each agent you use (`~/.claude/skills/`, `~/.cursor/skills/`, `~/.codex/skills/`, `~/.agents/skills/`, …). Prefer `npx skills add` so updates stay one command.
 
-## Layout
+## 🗂 Layout
 
 ```
 arquitectura-software-analyzer/
@@ -109,7 +123,7 @@ python3 -m py_compile scripts/project_scanner.py scripts/score_report.py scripts
 python3 -m unittest discover -s tests -v
 ```
 
-## Contract (do not restate numbers here)
+## 📐 Contract (do not restate numbers here)
 
 | Fact | Home |
 |------|------|
@@ -125,12 +139,12 @@ python3 -m unittest discover -s tests -v
 | Floors / ceilings / baseline | `scripts/compare-eval.py` |
 | Install path / upgrade | `references/skill-discovery.md` |
 
-## Related skills
+## 🔗 Related skills
 
 - Production-readiness / anti-vibe / listo para prod → `vibe-proof-auditor`
 - Docs vs code / AGENTS.md hub → `documentation-manager`
 - Enforce layers / ArkGate gates → `ark-*`
 
-## License
+## 📜 License
 
 MIT
