@@ -103,6 +103,8 @@ arquitectura-software-analyzer/
 │   ├── project_scanner.py        # Languages, LOC, stack, hotspots
 │   ├── score_report.py           # Overall + rank from 15 integers; --json
 │   ├── compare-eval.py           # expected.json vs report JSON; --baseline
+│   ├── report_parse.py           # Shared markdown parse (not HTML)
+│   ├── report_theme.py           # HTML CSS theme
 │   └── render-report.py          # Markdown → HTML (no scores)
 ├── evals/                        # Planted fixtures + expected manifests
 ├── tests/
@@ -119,7 +121,7 @@ arquitectura-software-analyzer/
 Python **3.9+**. Scripts are stdlib only.
 
 ```bash
-python3 -m py_compile scripts/project_scanner.py scripts/score_report.py scripts/compare-eval.py scripts/render-report.py
+python3 -m py_compile scripts/project_scanner.py scripts/score_report.py scripts/compare-eval.py scripts/render-report.py scripts/report_parse.py scripts/report_theme.py
 python3 -m unittest discover -s tests -v
 ```
 

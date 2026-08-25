@@ -1,6 +1,6 @@
 # Evals
 
-Three planted fixtures plus expected score **floors/ceilings**. The agent still classifies evidence. These files measure whether a competent pass lands in the right band (god module scores low on SoC/cohesion/SRP; hexagonal scores high on those).
+Three planted fixtures plus expected score **floors/ceilings**. The agent still classifies evidence. These files measure whether a competent pass lands in the right band (god module scores low on SoC/cohesion/SRP; hexagonal scores high on those). Scanner architecture-folder detection skips `evals/` and `tests/fixtures/` so planted layers are not reported as product architecture.
 
 ## Fixtures
 

@@ -6,6 +6,8 @@ test ratio, structure, infra, docs, largest modules by LOC, and basic coupling h
 Usage: python scripts/project_scanner.py /path/to/project [--max-depth 5] [--top-n 15] [--json] [--max-files 8000]
 """
 
+from __future__ import annotations
+
 import os
 import sys
 import argparse
@@ -13,7 +15,7 @@ import json
 import re
 from collections import defaultdict, Counter
 from pathlib import Path
-from typing import Dict, List, Tuple, Any, Optional, Set
+from typing import Any
 
 IGNORE_DIRS = {
     '.git', 'node_modules', '__pycache__', 'venv', '.venv', 'env', '.env',
@@ -22,6 +24,12 @@ IGNORE_DIRS = {
     '.gradle', '.mvn', 'bin', 'obj', '.sass-cache', 'tmp', 'temp', 'logs', 'log',
     '.turbo', '.cache', 'cache', 'storybook-static', 'public/build', 'Pods', 'Carthage'
 }
+
+# Planted eval/test worlds are not the product's architecture.
+PLANTED_DIR_PREFIXES = (
+    ('evals',),
+    ('tests', 'fixtures'),
+)
 
 SOURCE_EXTS = {
     '.py': 'Python', '.js': 'JavaScript', '.jsx': 'JavaScript', '.ts': 'TypeScript',
@@ -52,6 +60,50 @@ COMMENT_PATTERNS = {
     'Shell': (r'^\s*#'),
 }
 
+ARCH_FOLDER_NAMES = {
+    'src', 'app', 'domain', 'infrastructure', 'infra', 'core', 'modules',
+    'services', 'api', 'controllers', 'models', 'repositories', 'use_cases',
+    'application', 'presentation', 'adapters', 'ports', 'entities', 'aggregates',
+    'bounded_contexts', 'handlers', 'commands', 'queries'
+}
+
+ARCH_KEYWORDS = {
+    'domain': ['domain', 'entities', 'aggregates', 'models', 'core'],
+    'application': ['application', 'app', 'use_cases', 'usecases', 'services', 'handlers', 'commands', 'queries'],
+    'infrastructure': ['infrastructure', 'infra', 'adapters', 'repositories', 'persistence', 'db', 'external'],
+    'presentation': ['presentation', 'api', 'controllers', 'routes', 'ui', 'views', 'pages', 'components', 'interfaces'],
+    'shared': ['shared', 'common', 'lib', 'utils', 'helpers', 'kernel', 'platform'],
+    'tests': ['test', 'tests', 'spec', 'specs', '__tests__'],
+    'docs': ['docs', 'doc', 'documentation', 'adr', 'architecture'],
+    'config': ['config', 'configs', 'settings'],
+}
+
+
+def is_planted_rel(rel: Path) -> bool:
+    parts = rel.parts
+    for prefix in PLANTED_DIR_PREFIXES:
+        if parts[:len(prefix)] == prefix:
+            return True
+    return False
+
+
+def record_skip(
+    skipped: list[dict[str, str]] | None,
+    path: Path,
+    root: Path | None,
+    exc: BaseException,
+) -> None:
+    if skipped is None:
+        return
+    rel = str(path)
+    if root is not None:
+        try:
+            rel = str(path.relative_to(root))
+        except ValueError:
+            rel = str(path)
+    skipped.append({'path': rel, 'reason': type(exc).__name__})
+
+
 def is_comment_or_blank(line: str, lang: str) -> bool:
     stripped = line.strip()
     if not stripped:
@@ -62,7 +114,14 @@ def is_comment_or_blank(line: str, lang: str) -> bool:
             return True
     return False
 
-def estimate_loc(filepath: Path, lang: str, max_lines: int = 25000) -> int:
+
+def estimate_loc(
+    filepath: Path,
+    lang: str,
+    max_lines: int = 25000,
+    skipped: list[dict[str, str]] | None = None,
+    rel_path: str | None = None,
+) -> int:
     """Approximate non-blank, non-comment LOC. Cap for performance."""
     try:
         loc = 0
@@ -73,11 +132,54 @@ def estimate_loc(filepath: Path, lang: str, max_lines: int = 25000) -> int:
                 if not is_comment_or_blank(line, lang):
                     loc += 1
         return loc
-    except Exception:
+    except (OSError, UnicodeDecodeError) as exc:
+        if skipped is not None:
+            skipped.append({'path': rel_path or str(filepath), 'reason': type(exc).__name__})
         return 0
 
-def detect_frameworks(root: Path) -> Dict[str, List[str]]:
-    detected: Dict[str, List[str]] = defaultdict(list)
+
+def walk_architecture_dirs(
+    root: Path, max_depth: int = 3
+) -> tuple[dict[str, list[str]], list[str]]:
+    categorized: dict[str, list[str]] = defaultdict(list)
+    named: list[str] = []
+    for dirpath, dirnames, _ in os.walk(root):
+        rel = Path(dirpath).relative_to(root)
+        dirnames[:] = [d for d in dirnames if d not in IGNORE_DIRS and not d.startswith('.')]
+        dirnames[:] = [d for d in dirnames if not is_planted_rel(rel / d)]
+        depth = len(rel.parts)
+        if depth > max_depth:
+            dirnames[:] = []
+            continue
+        if not rel.parts:
+            continue
+        if is_planted_rel(rel):
+            dirnames[:] = []
+            continue
+        name_lower = rel.name.lower()
+        full_lower = str(rel).lower()
+        if name_lower in ARCH_FOLDER_NAMES:
+            named.append(name_lower)
+        for category, keywords in ARCH_KEYWORDS.items():
+            if any(kw in name_lower or kw in full_lower for kw in keywords):
+                categorized[category].append(str(rel))
+    return (
+        {k: sorted(set(v))[:8] for k, v in categorized.items() if v},
+        sorted(set(named))[:15],
+    )
+
+
+def detect_architecture_folders(root: Path, max_depth: int = 3) -> dict[str, list[str]]:
+    folders, _ = walk_architecture_dirs(root, max_depth=max_depth)
+    return folders
+
+
+def detect_frameworks(
+    root: Path,
+    architecture_folder_names: list[str] | None = None,
+    skipped: list[dict[str, str]] | None = None,
+) -> dict[str, list[str]]:
+    detected: dict[str, list[str]] = defaultdict(list)
 
     # Python
     py_confs = ['pyproject.toml', 'requirements.txt', 'requirements-dev.txt', 'Pipfile', 'setup.py']
@@ -87,8 +189,8 @@ def detect_frameworks(root: Path) -> Dict[str, List[str]]:
         if p.exists():
             try:
                 py_content += p.read_text(encoding='utf-8', errors='ignore').lower() + '\n'
-            except Exception:
-                pass
+            except (OSError, UnicodeDecodeError) as exc:
+                record_skip(skipped, p, root, exc)
     if py_content or (root / 'pyproject.toml').exists() or (root / 'requirements.txt').exists():
         detected['Package Manager'].append('pip / poetry / pipenv (Python)')
         if 'fastapi' in py_content:
@@ -116,8 +218,18 @@ def detect_frameworks(root: Path) -> Dict[str, List[str]]:
         detected['Package Manager'].append('npm / yarn / pnpm')
         try:
             data = json.loads(pkg.read_text(encoding='utf-8', errors='ignore'))
-            deps = {**data.get('dependencies', {}), **data.get('devDependencies', {})}
-            dep_str = ' '.join(deps.keys()).lower()
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            record_skip(skipped, pkg, root, exc)
+            data = None
+        if isinstance(data, dict):
+            raw_deps = data.get('dependencies') or {}
+            raw_dev = data.get('devDependencies') or {}
+            deps = {}
+            if isinstance(raw_deps, dict):
+                deps.update(raw_deps)
+            if isinstance(raw_dev, dict):
+                deps.update(raw_dev)
+            dep_str = ' '.join(str(k) for k in deps.keys()).lower()
             if 'react' in deps or 'react-dom' in deps:
                 detected['Frontend'].append('React')
             if 'next' in deps:
@@ -140,8 +252,6 @@ def detect_frameworks(root: Path) -> Dict[str, List[str]]:
                 detected['Language'].append('TypeScript')
             if 'vite' in deps:
                 detected['Tooling'].append('Vite')
-        except Exception:
-            pass
 
     # Go
     if (root / 'go.mod').exists():
@@ -160,8 +270,8 @@ def detect_frameworks(root: Path) -> Dict[str, List[str]]:
         for f in list(root.glob('pom.xml')) + list(root.glob('**/build.gradle*'))[:5]:
             try:
                 content += f.read_text(encoding='utf-8', errors='ignore').lower()
-            except Exception:
-                pass
+            except (OSError, UnicodeDecodeError) as exc:
+                record_skip(skipped, f, root, exc)
         if 'spring' in content:
             detected['Backend'].append('Spring / Spring Boot')
 
@@ -199,51 +309,21 @@ def detect_frameworks(root: Path) -> Dict[str, List[str]]:
     if (root / 'packages').is_dir() or (root / 'apps').is_dir() or (root / 'services').is_dir():
         detected['Structure'].append('Multi-package (packages/ / apps/ / services/)')
 
-    # Common architecture folders (presence)
-    arch_candidates = [
-        'src', 'app', 'domain', 'infrastructure', 'infra', 'core', 'modules',
-        'services', 'api', 'controllers', 'models', 'repositories', 'use_cases',
-        'application', 'presentation', 'adapters', 'ports', 'entities', 'aggregates',
-        'bounded_contexts', 'handlers', 'commands', 'queries'
-    ]
-    found = []
-    for name in arch_candidates:
-        if (root / name).exists() or list(root.glob(f'**/{name}'))[:1]:
-            found.append(name)
-    if found:
-        detected['Architecture Folders'].extend(sorted(set(found))[:15])
+    if architecture_folder_names is None:
+        _, architecture_folder_names = walk_architecture_dirs(root)
+    if architecture_folder_names:
+        detected['Architecture Folders'].extend(architecture_folder_names)
 
     return dict(detected)
 
-def detect_architecture_folders(root: Path, max_depth: int = 3) -> Dict[str, List[str]]:
-    candidates = defaultdict(list)
-    arch_keywords = {
-        'domain': ['domain', 'entities', 'aggregates', 'models', 'core'],
-        'application': ['application', 'app', 'use_cases', 'usecases', 'services', 'handlers', 'commands', 'queries'],
-        'infrastructure': ['infrastructure', 'infra', 'adapters', 'repositories', 'persistence', 'db', 'external'],
-        'presentation': ['presentation', 'api', 'controllers', 'routes', 'ui', 'views', 'pages', 'components', 'interfaces'],
-        'shared': ['shared', 'common', 'lib', 'utils', 'helpers', 'kernel', 'platform'],
-        'tests': ['test', 'tests', 'spec', 'specs', '__tests__'],
-        'docs': ['docs', 'doc', 'documentation', 'adr', 'architecture'],
-        'config': ['config', 'configs', 'settings'],
-    }
-    for dirpath, dirnames, _ in os.walk(root):
-        rel = Path(dirpath).relative_to(root)
-        depth = len(rel.parts)
-        if depth > max_depth:
-            dirnames[:] = []
-            continue
-        dirnames[:] = [d for d in dirnames if d not in IGNORE_DIRS and not d.startswith('.')]
-        name_lower = rel.name.lower() if rel.parts else ''
-        full_lower = str(rel).lower()
-        for category, keywords in arch_keywords.items():
-            if any(kw in name_lower or kw in full_lower for kw in keywords):
-                candidates[category].append(str(rel))
-    return {k: sorted(set(v))[:8] for k, v in candidates.items() if v}
 
-def analyze_python_imports(root: Path, max_files: int = 250) -> Dict[str, Any]:
+def analyze_python_imports(
+    root: Path,
+    max_files: int = 250,
+    skipped: list[dict[str, str]] | None = None,
+) -> dict[str, Any]:
     """Basic import frequency for coupling signals."""
-    import_counts = Counter()
+    import_counts: Counter[str] = Counter()
     files_scanned = 0
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames if d not in IGNORE_DIRS and not d.startswith('.')]
@@ -265,7 +345,8 @@ def analyze_python_imports(root: Path, max_files: int = 250) -> Dict[str, Any]:
                 files_scanned += 1
                 if files_scanned >= max_files:
                     break
-            except Exception:
+            except (OSError, UnicodeDecodeError) as exc:
+                record_skip(skipped, filepath, root, exc)
                 continue
         if files_scanned >= max_files:
             break
@@ -274,25 +355,27 @@ def analyze_python_imports(root: Path, max_files: int = 250) -> Dict[str, Any]:
         'top_imports': import_counts.most_common(15)
     }
 
+
 def scan_project(root_path: str, max_depth: int = 5, top_n: int = 15,
-                 max_files: int = 8000, as_json: bool = False) -> Dict[str, Any]:
+                 max_files: int = 8000, as_json: bool = False) -> dict[str, Any]:
     root = Path(root_path).resolve()
     if not root.exists() or not root.is_dir():
         return {"error": f"Path {root} does not exist or is not a directory."}
 
-    lang_loc: Dict[str, int] = defaultdict(int)
-    lang_files: Dict[str, int] = defaultdict(int)
-    ext_counts: Dict[str, int] = defaultdict(int)
-    largest_by_loc: List[Tuple[int, str, str]] = []
-    largest_by_size: List[Tuple[int, str]] = []
-    files_over_400: List[Tuple[int, str]] = []
+    lang_loc: dict[str, int] = defaultdict(int)
+    lang_files: dict[str, int] = defaultdict(int)
+    ext_counts: dict[str, int] = defaultdict(int)
+    largest_by_loc: list[tuple[int, str, str]] = []
+    largest_by_size: list[tuple[int, str]] = []
+    files_over_400: list[tuple[int, str]] = []
     total_files = 0
     total_source_files = 0
     test_files = 0
     file_count = 0
+    skipped: list[dict[str, str]] = []
 
-    frameworks = detect_frameworks(root)
-    arch_folders = detect_architecture_folders(root, max_depth=min(3, max_depth))
+    arch_folders, arch_names = walk_architecture_dirs(root, max_depth=max_depth)
+    frameworks = detect_frameworks(root, architecture_folder_names=arch_names, skipped=skipped)
 
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames if d not in IGNORE_DIRS and not d.startswith('.')]
@@ -308,7 +391,8 @@ def scan_project(root_path: str, max_depth: int = 5, top_n: int = 15,
             rel_path = str(filepath.relative_to(root))
             try:
                 size = filepath.stat().st_size
-            except OSError:
+            except OSError as exc:
+                record_skip(skipped, filepath, root, exc)
                 size = 0
 
             ext = filepath.suffix.lower() or 'no_ext'
@@ -325,7 +409,7 @@ def scan_project(root_path: str, max_depth: int = 5, top_n: int = 15,
 
             lang = SOURCE_EXTS.get(ext)
             if lang and size < 8_000_000:  # skip giant generated/binary-ish
-                loc = estimate_loc(filepath, lang)
+                loc = estimate_loc(filepath, lang, skipped=skipped, rel_path=rel_path)
                 if loc > 0:
                     lang_loc[lang] += loc
                     lang_files[lang] += 1
@@ -345,7 +429,7 @@ def scan_project(root_path: str, max_depth: int = 5, top_n: int = 15,
 
     python_imports = None
     if lang_loc.get('Python', 0) > 300 or lang_files.get('Python', 0) > 8:
-        python_imports = analyze_python_imports(root)
+        python_imports = analyze_python_imports(root, skipped=skipped)
 
     has_readme = any((root / name).exists() for name in ['README.md', 'README.rst', 'README', 'readme.md'])
     has_docs = bool(arch_folders.get('docs')) or (root / 'docs').is_dir() or (root / 'doc').is_dir()
@@ -353,6 +437,18 @@ def scan_project(root_path: str, max_depth: int = 5, top_n: int = 15,
                    list(root.glob('**/*ADR*.md')) or list(root.glob('**/architecture-decision*')))
 
     test_ratio = round(test_files / max(total_source_files, 1), 3)
+
+    notes = [
+        "LOC is approximate (non-blank / non-comment lines, per-file cap applied).",
+        "Large files or high concentration of LOC in few modules → signals for Single Responsibility, Cohesion, Maintainability.",
+        "Low test_ratio or missing test folders → impacts Testability & Observability scores.",
+        "Framework detection + architecture folders help score SoC, Domain Alignment, Modularity, and stack adherence (principle 15).",
+        "Python import hints give rough coupling signals (high concentration on few internal modules can indicate tight coupling)."
+    ]
+    if skipped:
+        notes.append(
+            f"Skipped {len(skipped)} path(s) due to OSError/UnicodeDecodeError/JSON errors (see skipped)."
+        )
 
     result = {
         "project_root": str(root),
@@ -384,13 +480,8 @@ def scan_project(root_path: str, max_depth: int = 5, top_n: int = 15,
             "has_adr_or_architecture_docs": has_adr
         },
         "python_import_hints": python_imports,
-        "notes": [
-            "LOC is approximate (non-blank / non-comment lines, per-file cap applied).",
-            "Large files or high concentration of LOC in few modules → signals for Single Responsibility, Cohesion, Maintainability.",
-            "Low test_ratio or missing test folders → impacts Testability & Observability scores.",
-            "Framework detection + architecture folders help score SoC, Domain Alignment, Modularity, and stack adherence (principle 15).",
-            "Python import hints give rough coupling signals (high concentration on few internal modules can indicate tight coupling)."
-        ]
+        "skipped": skipped,
+        "notes": notes
     }
 
     if as_json:

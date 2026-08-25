@@ -10,7 +10,6 @@ Exit 0 if arithmetic + rank match; exit 1 on mismatch; exit 2 on usage.
 
 from __future__ import annotations
 
-import importlib.util
 import json
 import re
 import sys
@@ -19,6 +18,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+from report_parse import header_index, parse_meta, parse_rank, parse_tables  # noqa: E402
+
 SCHEMA = "arquitectura-report/0.1"
 
 CANONICAL = [
@@ -89,7 +92,6 @@ ALIASES = {
 RANKS = ("Excellent", "Good", "Fair", "Poor")
 
 USAGE = "usage: score_report.py INPUT.md|INPUT.json [--json OUT.json]"
-RANK_TOKEN_RE = re.compile(r"(Excellent|Good|Fair|Poor)(?:\s+\(.*\))?$")
 SCORE_INT_RE = re.compile(r"0*(?:10|[0-9])$")
 
 
@@ -152,13 +154,6 @@ def rank_for(overall: float) -> str:
     return "Poor"
 
 
-def parse_rank(raw: str) -> str:
-    """Exact rank token; optional trailing parenthetical. Slash lists are not a rank."""
-    text = (raw or "").strip()
-    m = RANK_TOKEN_RE.fullmatch(text)
-    return m.group(1) if m else ""
-
-
 def parse_overall(raw: str) -> float | None:
     text = (raw or "").strip()
     if not text:
@@ -191,34 +186,12 @@ def parse_int_score(raw: str) -> int | None:
     return None
 
 
-def load_renderer():
-    path = HERE / "render-report.py"
-    spec = importlib.util.spec_from_file_location("arquitectura_render_report", path)
-    if spec is None or spec.loader is None:
-        raise RuntimeError(f"cannot load {path}")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
-
-
-def _header_index(header: list[str], *names: str) -> int | None:
-    lowered = [h.lower() for h in header]
-    for name in names:
-        if name in lowered:
-            return lowered.index(name)
-    for i, h in enumerate(lowered):
-        for name in names:
-            if name in h:
-                return i
-    return None
-
-
 def scorecard_table(tables: dict[str, list[list[str]]]) -> list[list[str]] | None:
     for key, rows in tables.items():
         if "scorecard" in key:
             return rows
     for rows in tables.values():
-        if rows and _header_index(rows[0], "principle") is not None:
+        if rows and header_index(rows[0], "principle") is not None:
             return rows
     return None
 
@@ -230,9 +203,9 @@ def scores_from_table(table: list[list[str]] | None) -> tuple[dict[str, int], di
     if not table or len(table) < 2:
         return scores, evidence, errors
     header = table[0]
-    i_prin = _header_index(header, "principle")
-    i_score = _header_index(header, "score (0-10)", "score")
-    i_ev = _header_index(header, "key evidence", "evidence")
+    i_prin = header_index(header, "principle")
+    i_score = header_index(header, "score (0-10)", "score")
+    i_ev = header_index(header, "key evidence", "evidence")
     if i_prin is None or i_score is None:
         errors.append("Scorecard table needs Principle and Score columns")
         return scores, evidence, errors
@@ -338,9 +311,8 @@ def validate_scores(
 
 
 def validate_markdown(md: str) -> tuple[list[str], dict]:
-    renderer = load_renderer()
-    meta = renderer.parse_meta(md)
-    tables = renderer.parse_tables(md)
+    meta = parse_meta(md)
+    tables = parse_tables(md)
     table = scorecard_table(tables)
     scores, evidence, parse_errors = scores_from_table(table)
     if table is None:

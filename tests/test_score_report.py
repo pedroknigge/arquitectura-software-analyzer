@@ -16,23 +16,7 @@ EXAMPLE = ROOT / "references" / "example-report.md"
 sys.path.insert(0, str(ROOT / "scripts"))
 import score_report  # noqa: E402
 
-PRINCIPLES = [
-    "Separation of Concerns",
-    "High Cohesion",
-    "Low Coupling",
-    "Single Responsibility (Arch)",
-    "Dependency Inversion & IoC",
-    "Open/Closed",
-    "Encapsulation & Abstraction",
-    "Modularity, Reusability & Composability",
-    "Scalability, Performance & Efficiency",
-    "Resilience, Fault Tolerance & Reliability",
-    "Security by Design",
-    "Maintainability, Evolvability & Tech Debt",
-    "Testability & Observability",
-    "Domain Alignment & Business Logic Separation",
-    "Stack-Specific Best Practices",
-]
+PRINCIPLES = score_report.CANONICAL
 
 
 def run(args: list[str]) -> subprocess.CompletedProcess[str]:
@@ -268,6 +252,12 @@ class ScoreReportUnitTests(unittest.TestCase):
     def test_overall_none_when_short(self) -> None:
         scores = {k: 10 for k in score_report.PRINCIPLE_KEYS[:-1]}
         self.assertIsNone(score_report.overall_from_scores(scores))
+
+    def test_scorer_does_not_load_renderer(self) -> None:
+        src = Path(score_report.__file__).read_text(encoding="utf-8")
+        self.assertNotIn("render-report", src)
+        self.assertNotIn("load_renderer", src)
+        self.assertNotIn("importlib", src)
 
 
 if __name__ == "__main__":
