@@ -35,6 +35,10 @@ def make_report(
     *,
     skip: int | None = None,
     evidence: bool = True,
+    audit_mode: str = "Deep",
+    extra_principle: str | None = None,
+    duplicate_principle: str | None = None,
+    census: list[int] | None = None,
 ) -> str:
     rows = []
     for i, (name, score) in enumerate(zip(PRINCIPLES, scores), 1):
@@ -42,16 +46,31 @@ def make_report(
             continue
         ev = f"file{i}.py" if evidence else ""
         rows.append(f"| {i} | {name} | {score} | {ev} | fix {i} |")
+    if extra_principle:
+        rows.append(f"| 99 | {extra_principle} | 5 | extra.py | ignore |")
+    if duplicate_principle:
+        rows.append(f"| 99 | {duplicate_principle} | 3 | dup.py | ignore |")
     table = "\n".join(rows)
     coverage = "**Evidence coverage:** 100%\n" if evidence and skip is None else ""
+    census_block = ""
+    if census is not None:
+        bands = ("9–10", "7–8", "5–6", "3–4", "0–2")
+        census_rows = "\n".join(f"| {b} | {n} |" for b, n in zip(bands, census))
+        census_block = (
+            "## Score census\n\n"
+            "| Band | Count |\n"
+            "|------|-------|\n"
+            f"{census_rows}\n\n"
+        )
     return (
         "# Arquitectura Software Analyzer Report\n\n"
         "**Project:** /tmp/demo\n"
         "**Date:** 2026-08-25\n"
-        "**Audit mode:** Deep\n"
+        f"**Audit mode:** {audit_mode}\n"
         f"**Overall Score:** {overall} / 10\n"
         f"**Rank:** {rank}\n"
         f"{coverage}\n"
+        f"{census_block}"
         "## Scorecard\n\n"
         "| # | Principle | Score (0-10) | Key Evidence | Recommendation |\n"
         "|---|-----------|--------------|--------------|----------------|\n"
@@ -228,6 +247,168 @@ class ScoreReportTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 1)
         self.assertIn("not an integer", proc.stderr)
 
+    def test_deep_empty_evidence_fails(self) -> None:
+        md = make_report([7] * 15, "7.0", "Good", evidence=False, audit_mode="Deep")
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "in.md"
+            src.write_text(md, encoding="utf-8")
+            proc = run([str(src)])
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("empty evidence", proc.stderr)
+
+    def test_quick_empty_evidence_passes_without_flag(self) -> None:
+        md = make_report([7] * 15, "7.0", "Good", evidence=False, audit_mode="Quick")
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "in.md"
+            src.write_text(md, encoding="utf-8")
+            proc = run([str(src)])
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+
+    def test_require_evidence_flag_fails_quick_empty(self) -> None:
+        md = make_report([7] * 15, "7.0", "Good", evidence=False, audit_mode="Quick")
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "in.md"
+            src.write_text(md, encoding="utf-8")
+            proc = run([str(src), "--require-evidence"])
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("empty evidence", proc.stderr)
+
+    def test_unknown_principle_errors(self) -> None:
+        md = make_report(
+            [7] * 15,
+            "7.0",
+            "Good",
+            audit_mode="Quick",
+            extra_principle="Not A Real Principle",
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "in.md"
+            src.write_text(md, encoding="utf-8")
+            proc = run([str(src)])
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("unknown principle", proc.stderr)
+
+    def test_duplicate_principle_errors(self) -> None:
+        md = make_report(
+            [7] * 15,
+            "7.0",
+            "Good",
+            audit_mode="Quick",
+            duplicate_principle="High Cohesion",
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "in.md"
+            src.write_text(md, encoding="utf-8")
+            proc = run([str(src)])
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("duplicate principle", proc.stderr)
+
+    def test_census_sum_not_15_fails(self) -> None:
+        md = make_report(
+            [7] * 15,
+            "7.0",
+            "Good",
+            audit_mode="Quick",
+            census=[0, 15, 0, 0, 1],
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "in.md"
+            src.write_text(md, encoding="utf-8")
+            proc = run([str(src)])
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("census counts sum to 16", proc.stderr)
+
+    def test_census_sum_15_passes(self) -> None:
+        md = make_report(
+            [7] * 15,
+            "7.0",
+            "Good",
+            audit_mode="Quick",
+            census=[0, 15, 0, 0, 0],
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "in.md"
+            src.write_text(md, encoding="utf-8")
+            proc = run([str(src)])
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+
+    def test_json_require_evidence_missing_map_fails(self) -> None:
+        payload = {
+            "scores": {name.lower(): 7 for name in PRINCIPLES},
+            "overall": 7.0,
+            "rank": "Good",
+            "audit_mode": "Quick",
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "in.json"
+            src.write_text(json.dumps(payload), encoding="utf-8")
+            proc = run([str(src), "--require-evidence"])
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("evidence required", proc.stderr)
+
+    def test_json_evidence_map_under_flag(self) -> None:
+        payload = {
+            "scores": {name.lower(): 7 for name in PRINCIPLES},
+            "overall": 7.0,
+            "rank": "Good",
+            "audit_mode": "Quick",
+            "evidence": {name.lower(): f"path/{i}.py" for i, name in enumerate(PRINCIPLES, 1)},
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "in.json"
+            out = Path(tmp) / "out.json"
+            src.write_text(json.dumps(payload), encoding="utf-8")
+            proc = run([str(src), "--require-evidence", "--json", str(out)])
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            loaded = json.loads(out.read_text(encoding="utf-8"))
+        self.assertEqual(len(loaded["evidence"]), 15)
+
+    def test_json_deep_empty_evidence_fails(self) -> None:
+        payload = {
+            "scores": {name.lower(): 7 for name in PRINCIPLES},
+            "overall": 7.0,
+            "rank": "Good",
+            "audit_mode": "Deep",
+            "evidence": {name.lower(): "" for name in PRINCIPLES},
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "in.json"
+            src.write_text(json.dumps(payload), encoding="utf-8")
+            proc = run([str(src)])
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("empty evidence", proc.stderr)
+
+    def test_json_unknown_and_duplicate_principle(self) -> None:
+        scores = {name.lower(): 7 for name in PRINCIPLES}
+        scores["Totally Fake Principle"] = 4
+        payload = {
+            "scores": scores,
+            "overall": 7.0,
+            "rank": "Good",
+            "audit_mode": "Quick",
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "in.json"
+            src.write_text(json.dumps(payload), encoding="utf-8")
+            proc = run([str(src)])
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("unknown principle", proc.stderr)
+
+    def test_json_census_sum_not_15(self) -> None:
+        payload = {
+            "scores": {name.lower(): 7 for name in PRINCIPLES},
+            "overall": 7.0,
+            "rank": "Good",
+            "audit_mode": "Quick",
+            "census": {"9–10": 0, "7–8": 10, "5–6": 0, "3–4": 0, "0–2": 0},
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "in.json"
+            src.write_text(json.dumps(payload), encoding="utf-8")
+            proc = run([str(src)])
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("census counts sum to 10", proc.stderr)
+
 
 class ScoreReportUnitTests(unittest.TestCase):
     def test_norm_empty_and_one_letter(self) -> None:
@@ -258,6 +439,11 @@ class ScoreReportUnitTests(unittest.TestCase):
         self.assertNotIn("render-report", src)
         self.assertNotIn("load_renderer", src)
         self.assertNotIn("importlib", src)
+
+    def test_evidence_required_deep_or_flag(self) -> None:
+        self.assertTrue(score_report.evidence_required(False, "Deep"))
+        self.assertTrue(score_report.evidence_required(True, "Quick"))
+        self.assertFalse(score_report.evidence_required(False, "Quick"))
 
 
 if __name__ == "__main__":

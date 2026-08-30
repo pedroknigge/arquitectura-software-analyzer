@@ -1,6 +1,17 @@
 # Changelog
 
-Public numbering is **0.1.0**. First productized release of the Agent Skill.
+Public numbering is **0.2.0**.
+
+## 0.2.0
+
+Sharper agent contract: less token waste, clearer when-not, stronger evidence pointer, parse-safe language.
+
+- Progressive principles load: always `scoring.md` before numbers; load `principles.md` by section/group; full-file only if partial-read impossible.
+- Parallelism gate: fan-out only when Deep **and** `host_supports_agents`; group slices; Quick never fans out; `score_report.py` once after merge.
+- Deep/Quick evidence wording points at `references/scoring.md` gates — no numeric anchors in `SKILL.md`.
+- Expanded When NOT (security, perf-only, PR review, greenfield, implement-refactor, diagram-only, SBOM, yes/no Clean without 15-score). Description negative triggers.
+- Language: Principle column = CANONICAL verbatim from `scoring.md`; anti-translate example for section titles.
+- Report skeleton removed from `SKILL.md` → pointer to `references/report_template.md` only.
 
 ## 0.1.0
 

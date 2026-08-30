@@ -91,8 +91,24 @@ ALIASES = {
 
 RANKS = ("Excellent", "Good", "Fair", "Poor")
 
-USAGE = "usage: score_report.py INPUT.md|INPUT.json [--json OUT.json]"
+USAGE = (
+    "usage: score_report.py INPUT.md|INPUT.json "
+    "[--json OUT.json] [--require-evidence]"
+)
 SCORE_INT_RE = re.compile(r"0*(?:10|[0-9])$")
+CENSUS_BANDS = ("9–10", "7–8", "5–6", "3–4", "0–2")
+CENSUS_BAND_ALIASES = {
+    "9-10": "9–10",
+    "9–10": "9–10",
+    "7-8": "7–8",
+    "7–8": "7–8",
+    "5-6": "5–6",
+    "5–6": "5–6",
+    "3-4": "3–4",
+    "3–4": "3–4",
+    "0-2": "0–2",
+    "0–2": "0–2",
+}
 
 
 def package_version() -> str:
@@ -119,6 +135,14 @@ def fold(name: str) -> str:
     text = re.sub(r"^\d+[\.\):]\s*", "", text)
     text = re.sub(r"\s+", " ", text)
     return text.strip()
+
+
+def is_deep_mode(audit_mode: str) -> bool:
+    return fold(audit_mode).startswith("deep")
+
+
+def evidence_required(require_flag: bool, audit_mode: str) -> bool:
+    return bool(require_flag) or is_deep_mode(audit_mode)
 
 
 def norm_principle(name: str) -> str | None:
@@ -196,6 +220,13 @@ def scorecard_table(tables: dict[str, list[list[str]]]) -> list[list[str]] | Non
     return None
 
 
+def census_table(tables: dict[str, list[list[str]]]) -> list[list[str]] | None:
+    for key, rows in tables.items():
+        if "score census" in key or key == "census":
+            return rows
+    return None
+
+
 def scores_from_table(table: list[list[str]] | None) -> tuple[dict[str, int], dict[str, str], list[str]]:
     scores: dict[str, int] = {}
     evidence: dict[str, str] = {}
@@ -212,9 +243,15 @@ def scores_from_table(table: list[list[str]] | None) -> tuple[dict[str, int], di
     for row in table[1:]:
         if i_prin >= len(row):
             continue
-        key = norm_principle(row[i_prin])
-        if key is None:
+        raw_name = row[i_prin].strip()
+        if not raw_name:
             continue
+        key = norm_principle(raw_name)
+        if key is None:
+            errors.append(f"unknown principle: {raw_name!r}")
+            continue
+        if key in scores:
+            errors.append(f"duplicate principle: {key}")
         raw = row[i_score] if i_score < len(row) else ""
         score = parse_int_score(raw)
         if score is None:
@@ -223,7 +260,34 @@ def scores_from_table(table: list[list[str]] | None) -> tuple[dict[str, int], di
         scores[key] = score
         if i_ev is not None and i_ev < len(row):
             evidence[key] = row[i_ev].strip()
+        elif key not in evidence:
+            evidence[key] = ""
     return scores, evidence, errors
+
+
+def evidence_from_json(payload: dict) -> tuple[dict[str, str] | None, list[str]]:
+    if "evidence" not in payload:
+        return None, []
+    raw = payload.get("evidence")
+    errors: list[str] = []
+    if not isinstance(raw, dict):
+        return None, ["evidence must be an object"]
+    evidence: dict[str, str] = {}
+    for name, value in raw.items():
+        key = norm_principle(str(name))
+        if key is None:
+            errors.append(f"unknown evidence principle: {name!r}")
+            continue
+        if key in evidence:
+            errors.append(f"duplicate evidence principle: {key}")
+        if value is None:
+            evidence[key] = ""
+        elif not isinstance(value, str):
+            errors.append(f"{key}: evidence is not a string ({value!r})")
+            continue
+        else:
+            evidence[key] = value.strip()
+    return evidence, errors
 
 
 def scores_from_json(payload: dict) -> tuple[dict[str, int], list[str]]:
@@ -235,7 +299,10 @@ def scores_from_json(payload: dict) -> tuple[dict[str, int], list[str]]:
     for name, value in raw.items():
         key = norm_principle(str(name))
         if key is None:
+            errors.append(f"unknown principle: {name!r}")
             continue
+        if key in scores:
+            errors.append(f"duplicate principle: {key}")
         if isinstance(value, bool) or not isinstance(value, int):
             errors.append(f"{key}: score is not an integer ({value!r})")
             continue
@@ -258,6 +325,112 @@ def missing_principles(scores: dict[str, int]) -> list[str]:
     return [name for name, key in zip(CANONICAL, PRINCIPLE_KEYS) if key not in scores]
 
 
+def empty_evidence_errors(evidence: dict[str, str] | None, scores: dict[str, int]) -> list[str]:
+    if evidence is None:
+        return ["evidence required but missing"]
+    errors: list[str] = []
+    for name, key in zip(CANONICAL, PRINCIPLE_KEYS):
+        if key not in scores:
+            continue
+        if not (evidence.get(key) or "").strip():
+            errors.append(f"{name}: empty evidence")
+    return errors
+
+
+def parse_census_counts(table: list[list[str]] | None) -> tuple[dict[str, int] | None, list[str]]:
+    """Return band→count when a census table is present; None if absent."""
+    if not table or len(table) < 2:
+        return None, []
+    header = table[0]
+    i_band = header_index(header, "band")
+    i_count = header_index(header, "count")
+    errors: list[str] = []
+    if i_band is None or i_count is None:
+        errors.append("Score census table needs Band and Count columns")
+        return {}, errors
+    counts: dict[str, int] = {}
+    for row in table[1:]:
+        if i_band >= len(row):
+            continue
+        band_raw = row[i_band].strip()
+        if not band_raw:
+            continue
+        band = CENSUS_BAND_ALIASES.get(band_raw) or CENSUS_BAND_ALIASES.get(band_raw.replace("–", "-"))
+        if band is None:
+            errors.append(f"unknown census band: {band_raw!r}")
+            continue
+        raw_count = row[i_count] if i_count < len(row) else ""
+        text = (raw_count or "").strip()
+        if not text:
+            errors.append(f"census band {band}: count missing")
+            continue
+        try:
+            n = int(text)
+        except ValueError:
+            errors.append(f"census band {band}: count is not an integer ({raw_count!r})")
+            continue
+        if n < 0:
+            errors.append(f"census band {band}: count {n} is negative")
+            continue
+        if band in counts:
+            errors.append(f"duplicate census band: {band}")
+        counts[band] = n
+    return counts, errors
+
+
+def census_from_json(payload: dict) -> tuple[dict[str, int] | None, list[str]]:
+    if "census" not in payload:
+        return None, []
+    raw = payload.get("census")
+    errors: list[str] = []
+    if isinstance(raw, list):
+        if len(raw) != 5:
+            return {}, ["census list must have 5 band counts"]
+        counts: dict[str, int] = {}
+        for band, value in zip(CENSUS_BANDS, raw):
+            if isinstance(value, bool) or not isinstance(value, int):
+                errors.append(f"census band {band}: count is not an integer ({value!r})")
+                continue
+            if value < 0:
+                errors.append(f"census band {band}: count {value} is negative")
+                continue
+            counts[band] = value
+        return counts, errors
+    if not isinstance(raw, dict):
+        return None, ["census must be an object or list of 5 ints"]
+    counts = {}
+    for name, value in raw.items():
+        band = CENSUS_BAND_ALIASES.get(str(name).strip()) or CENSUS_BAND_ALIASES.get(
+            str(name).strip().replace("–", "-")
+        )
+        if band is None:
+            errors.append(f"unknown census band: {name!r}")
+            continue
+        if isinstance(value, bool) or not isinstance(value, int):
+            errors.append(f"census band {band}: count is not an integer ({value!r})")
+            continue
+        if value < 0:
+            errors.append(f"census band {band}: count {value} is negative")
+            continue
+        if band in counts:
+            errors.append(f"duplicate census band: {band}")
+        counts[band] = value
+    return counts, errors
+
+
+def validate_census(counts: dict[str, int] | None) -> list[str]:
+    if counts is None:
+        return []
+    errors: list[str] = []
+    missing = [b for b in CENSUS_BANDS if b not in counts]
+    if missing:
+        errors.append("census missing bands: " + ", ".join(missing))
+    total = sum(counts.values())
+    if total != 15:
+        errors.append(f"census counts sum to {total}, expected 15")
+    return errors
+
+
 def validate_scores(
     scores: dict[str, int],
     *,
@@ -265,6 +438,8 @@ def validate_scores(
     reported_rank: str,
     reported_coverage: int | None,
     evidence: dict[str, str] | None = None,
+    require_evidence: bool = False,
+    census: dict[str, int] | None = None,
 ) -> tuple[list[str], dict]:
     errors: list[str] = []
     missing = missing_principles(scores)
@@ -289,6 +464,8 @@ def validate_scores(
                 errors.append(f"Rank {reported_rank!r} is not a rank token")
             elif got_rank != rank:
                 errors.append(f"Rank {got_rank!r} != computed {rank!r}")
+    if require_evidence:
+        errors.extend(empty_evidence_errors(evidence, scores))
     expect_cov = coverage_pct(evidence, scores) if evidence is not None else None
     if (
         evidence is not None
@@ -297,6 +474,7 @@ def validate_scores(
         and reported_coverage != expect_cov
     ):
         errors.append(f"Evidence coverage {reported_coverage}% != computed {expect_cov}%")
+    errors.extend(validate_census(census))
     payload = {
         "schema": SCHEMA,
         "version": VERSION,
@@ -307,32 +485,47 @@ def validate_scores(
         "missing": missing,
         "errors": errors,
     }
+    if evidence is not None:
+        payload["evidence"] = {k: evidence.get(k, "") for k in PRINCIPLE_KEYS if k in scores}
+    if census is not None:
+        payload["census"] = {b: census[b] for b in CENSUS_BANDS if b in census}
     return errors, payload
 
 
-def validate_markdown(md: str) -> tuple[list[str], dict]:
+def validate_markdown(md: str, *, require_evidence: bool = False) -> tuple[list[str], dict]:
     meta = parse_meta(md)
     tables = parse_tables(md)
     table = scorecard_table(tables)
     scores, evidence, parse_errors = scores_from_table(table)
     if table is None:
         parse_errors.append("Scorecard table missing")
+    census_rows = census_table(tables)
+    census, census_errors = parse_census_counts(census_rows)
+    parse_errors.extend(census_errors)
+    audit_mode = meta.get("Audit mode", "")
+    need_evidence = evidence_required(require_evidence, audit_mode)
     errors, payload = validate_scores(
         scores,
         reported_overall=parse_overall(meta.get("Overall Score", "")),
         reported_rank=meta.get("Rank", ""),
         reported_coverage=parse_coverage(meta.get("Evidence coverage", "")),
         evidence=evidence,
+        require_evidence=need_evidence,
+        census=census,
     )
     payload["project"] = meta.get("Project", "")
     payload["date"] = meta.get("Date", "")
-    payload["audit_mode"] = meta.get("Audit mode", "")
+    payload["audit_mode"] = audit_mode
     payload["errors"] = parse_errors + errors
     return payload["errors"], payload
 
 
-def validate_json_payload(data: dict) -> tuple[list[str], dict]:
+def validate_json_payload(data: dict, *, require_evidence: bool = False) -> tuple[list[str], dict]:
     scores, parse_errors = scores_from_json(data)
+    evidence, evidence_errors = evidence_from_json(data)
+    parse_errors.extend(evidence_errors)
+    census, census_errors = census_from_json(data)
+    parse_errors.extend(census_errors)
     overall_raw = data.get("overall")
     reported_overall: float | None
     if overall_raw is None or overall_raw == "":
@@ -343,6 +536,8 @@ def validate_json_payload(data: dict) -> tuple[list[str], dict]:
         except (TypeError, ValueError):
             reported_overall = None
             parse_errors.append(f"overall is not a number: {overall_raw!r}")
+    audit_mode = str(data.get("audit_mode") or "")
+    need_evidence = evidence_required(require_evidence, audit_mode)
     errors, payload = validate_scores(
         scores,
         reported_overall=reported_overall,
@@ -350,11 +545,13 @@ def validate_json_payload(data: dict) -> tuple[list[str], dict]:
         reported_coverage=data.get("evidence_coverage")
         if isinstance(data.get("evidence_coverage"), int)
         else parse_coverage(str(data.get("evidence_coverage") or "")),
-        evidence=None,
+        evidence=evidence,
+        require_evidence=need_evidence,
+        census=census,
     )
     payload["project"] = data.get("project", "")
     payload["date"] = data.get("date", "")
-    payload["audit_mode"] = data.get("audit_mode", "")
+    payload["audit_mode"] = audit_mode
     payload["errors"] = parse_errors + errors
     return payload["errors"], payload
 
@@ -365,12 +562,16 @@ def main(argv: list[str]) -> int:
         return 2
     src: Path | None = None
     json_out: Path | None = None
+    require_evidence = False
     args = argv[1:]
     i = 0
     while i < len(args):
         if args[i] == "--json" and i + 1 < len(args):
             json_out = Path(args[i + 1])
             i += 2
+        elif args[i] == "--require-evidence":
+            require_evidence = True
+            i += 1
         elif args[i].startswith("-"):
             print(USAGE, file=sys.stderr)
             return 2
@@ -397,9 +598,9 @@ def main(argv: list[str]) -> int:
         if not isinstance(data, dict):
             print("error: json root must be an object", file=sys.stderr)
             return 1
-        errors, payload = validate_json_payload(data)
+        errors, payload = validate_json_payload(data, require_evidence=require_evidence)
     else:
-        errors, payload = validate_markdown(text)
+        errors, payload = validate_markdown(text, require_evidence=require_evidence)
     dest = json_out
     if dest is not None:
         dest.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")

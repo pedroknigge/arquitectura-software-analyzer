@@ -41,7 +41,9 @@ Use this as the single source of truth during analysis. Cross-reference with pro
 
 **Scoring**:
 - 9-10: Strict boundaries, ports & adapters clearly visible, business logic framework-agnostic.
+- 7-8: Clear layers with rare leaks; most business logic isolated from UI/infra.
 - 5-6: Some mixing but identifiable layers.
+- 3-4: Layers exist in name only; frequent cross-concern imports and fat modules.
 - 0-2: Everything in one or two massive modules.
 
 ---
@@ -68,7 +70,9 @@ Use this as the single source of truth during analysis. Cross-reference with pro
 
 **Scoring**:
 - 9-10: Each component feels like a cohesive unit with clear purpose.
-- 4-6: Components are "somewhat related" but have drifted.
+- 7-8: Most components cohere around one purpose; occasional unrelated helpers.
+- 5-6: Components are "somewhat related" but have drifted.
+- 3-4: Many components mix unrelated responsibilities; hard to name a single purpose.
 - 0-2: Components are bags of loosely related code.
 
 ---
@@ -98,7 +102,9 @@ Use this as the single source of truth during analysis. Cross-reference with pro
 
 **Scoring**:
 - 9-10: Components communicate via abstractions or events; easy to swap implementations.
+- 7-8: Mostly abstractions; a few concrete cross-module dependencies remain.
 - 5-6: Moderate direct dependencies but manageable.
+- 3-4: Widespread concrete coupling and brittle import graphs; changes ripple widely.
 - 0-2: Highly interconnected; changing one thing breaks many others.
 
 ---
@@ -124,7 +130,9 @@ Use this as the single source of truth during analysis. Cross-reference with pro
 
 **Scoring**:
 - 9-10: Responsibilities cleanly partitioned by business/technical axis.
+- 7-8: Most components have one clear reason to change; minor overlaps.
 - 5-6: Some overlap or overly broad components.
+- 3-4: Several god-ish services/modules with multiple unrelated reasons to change.
 - 0-2: One or two components dominate with mixed responsibilities.
 
 ---
@@ -153,7 +161,9 @@ Use this as the single source of truth during analysis. Cross-reference with pro
 
 **Scoring**:
 - 9-10: Domain is pure; all external concerns inverted via abstractions + DI.
+- 7-8: Core paths inverted; a few infrastructure leaks remain.
 - 5-6: Partial inversion; some leakage.
+- 3-4: Domain frequently imports concrete infra/framework details.
 - 0-2: Domain directly coupled to details.
 
 ---
@@ -181,7 +191,9 @@ Use this as the single source of truth during analysis. Cross-reference with pro
 
 **Scoring**:
 - 9-10: New capabilities added via configuration, plugins, or new implementations of abstractions.
+- 7-8: Extension points cover common cases; occasional core edits still needed.
 - 5-6: Some extension points exist but many changes still require core edits.
+- 3-4: New features routinely force edits to shared conditionals or core classes.
 - 0-2: Almost every new feature touches and modifies existing core code.
 
 ---
@@ -209,7 +221,9 @@ Use this as the single source of truth during analysis. Cross-reference with pro
 
 **Scoring**:
 - 9-10: Strong boundaries; consumers see clean contracts only.
+- 7-8: Public surface mostly disciplined; minor internal leaks.
 - 5-6: Some leakage or overly broad interfaces.
+- 3-4: Broad public APIs and frequent exposure of internals/mutable structures.
 - 0-2: Little to no encapsulation; internals are exposed everywhere.
 
 ---
@@ -238,7 +252,9 @@ Use this as the single source of truth during analysis. Cross-reference with pro
 
 **Scoring**:
 - 9-10: Strong modularity with reusable, composable pieces and minimal duplication.
+- 7-8: Clear modules and shared packages; limited duplication.
 - 5-6: Some reuse but noticeable duplication or rigid inheritance.
+- 3-4: Duplication and weak package boundaries common across features.
 - 0-2: High duplication or everything tangled in one module.
 
 ---
@@ -270,7 +286,9 @@ Use this as the single source of truth during analysis. Cross-reference with pro
 
 **Scoring**:
 - 9-10: Designed for horizontal scaling and efficient resource use; performance patterns evident.
+- 7-8: Scaling paths and efficiency patterns present for main workloads.
 - 5-6: Works for current load but scaling will require significant work.
+- 3-4: Clear bottlenecks (sync hot paths, N+1, no caching) under modest growth.
 - 0-2: Clearly not designed for growth; bottlenecks obvious even at small scale.
 
 ---
@@ -303,7 +321,9 @@ Use this as the single source of truth during analysis. Cross-reference with pro
 
 **Scoring**:
 - 9-10: Systematic resilience patterns across the system; failures are contained.
+- 7-8: Retries/timeouts/health checks on critical paths; gaps on secondary paths.
 - 5-6: Basic error handling but missing advanced patterns.
+- 3-4: Many unprotected external calls; failures often cascade.
 - 0-2: Brittle; common failures cause cascading outages or data issues.
 
 ---
@@ -338,7 +358,9 @@ Use this as the single source of truth during analysis. Cross-reference with pro
 
 **Scoring**:
 - 9-10: Security is a first-class concern with patterns applied consistently.
+- 7-8: AuthZ, validation, and secret handling solid on critical paths; minor gaps elsewhere.
 - 5-6: Basic protections exist but gaps or inconsistencies.
+- 3-4: Material gaps (weak validation, over-privilege, missing auth on sensitive paths).
 - 0-2: Obvious vulnerabilities or complete absence of security thinking.
 
 ---
@@ -372,7 +394,9 @@ Use this as the single source of truth during analysis. Cross-reference with pro
 
 **Scoring**:
 - 9-10: Clean, well-documented, low debt; easy to onboard and change.
+- 7-8: Generally maintainable with managed debt and usable docs.
 - 5-6: Understandable but debt is accumulating in places.
+- 3-4: High friction to change; large files, stale docs, sparse tests on critical paths.
 - 0-2: Difficult to work with; high risk of breakage on changes.
 
 ---
@@ -405,7 +429,9 @@ Use this as the single source of truth during analysis. Cross-reference with pro
 
 **Scoring**:
 - 9-10: Excellent test pyramid + production observability; issues are quickly diagnosable.
+- 7-8: Solid unit/integration coverage on core paths plus useful logs/metrics.
 - 5-6: Some tests and basic logging but gaps in coverage or observability.
+- 3-4: Thin tests and opaque production behavior; diagnosis is slow.
 - 0-2: Hard or impossible to test reliably; production is a black box.
 
 ---
@@ -436,7 +462,9 @@ Use this as the single source of truth during analysis. Cross-reference with pro
 
 **Scoring**:
 - 9-10: Rich, explicit domain model aligned with business; technical details isolated.
+- 7-8: Core domain concepts modeled with behavior; limited technical leakage.
 - 5-6: Some domain concepts modeled but diluted by technical concerns.
+- 3-4: Domain mostly anemic or scattered; business rules live in UI/infra.
 - 0-2: Domain logic is implicit, scattered, or buried in technical layers.
 
 ---
@@ -467,7 +495,9 @@ Use this as the single source of truth during analysis. Cross-reference with pro
 
 **Scoring**:
 - 9-10: Follows stack idioms and best practices consistently; feels "idiomatic".
+- 7-8: Mostly idiomatic with only local deviations from community norms.
 - 5-6: Mostly follows but with deviations or outdated practices in places.
+- 3-4: Frequent framework fights or outdated patterns in core areas.
 - 0-2: Frequently fights the framework or uses anti-patterns common to the ecosystem.
 
 ---

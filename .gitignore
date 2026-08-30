@@ -8,6 +8,7 @@ __pycache__/
 *.pyc
 *.pyo
 .venv/
+.orderfield/
 arquitectura-audit-report.md
 arquitectura-audit-report.html
 arquitectura-audit-report.json
