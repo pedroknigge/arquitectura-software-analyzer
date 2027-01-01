@@ -21,6 +21,27 @@ class PackagingTests(unittest.TestCase):
         self.assertNotIn("~/.claude/skills/arquitectura-software-analyzer", skill)
         self.assertIn("<this-skill>/scripts/project_scanner.py", skill)
         self.assertIn("~/.agents/skills/", skill)
+        self.assertIn("~/.fx/skills/", skill)
+        self.assertIn("$arquitectura-software-analyzer", skill)
+
+    def test_fx_supported_agent_docs(self) -> None:
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        discovery = (ROOT / "references" / "skill-discovery.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("fx", readme)
+        self.assertIn("~/.agents/skills/", readme)
+        self.assertIn("~/.fx/skills/", readme)
+        self.assertIn(
+            "npx skills add pedroknigge/arquitectura-software-analyzer -a fx",
+            readme,
+        )
+        self.assertIn("$arquitectura-software-analyzer", readme)
+        self.assertIn("Copy the skill folder", readme)
+        self.assertIn("Do not symlink", readme)
+        self.assertIn("~/.fx/skills/", discovery)
+        self.assertIn("fx doctor skills", discovery)
+        self.assertIn("/skills", discovery)
 
     def test_rank_bands_live_in_scoring_only(self) -> None:
         skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
