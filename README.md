@@ -26,7 +26,7 @@ The agent inspects a local tree, runs `scripts/project_scanner.py`, scores fifte
 
 Ranks stay English: **Excellent** · **Good** · **Fair** · **Poor**.
 
-Install once. It lands in every coding agent the [Skills CLI](https://github.com/vercel-labs/skills) finds (Grok, Claude Code, Cursor, Codex, Windsurf, Copilot, Gemini CLI, and 70+ more).
+Install once. It lands in every coding agent the [Skills CLI](https://github.com/vercel-labs/skills) finds (Grok, Claude Code, Cursor, Codex, Windsurf, Copilot, Gemini CLI, fx, and 70+ more).
 
 ## 📦 Install (all your agents, all projects)
 
@@ -55,6 +55,7 @@ npx skills update -g -y
 In any supported agent:
 
 - `/arquitectura-software-analyzer`
+- `$arquitectura-software-analyzer` (fx)
 - “analiza este repo”
 - “rankea la arquitectura”
 - “architecture analyzer”
@@ -88,6 +89,24 @@ git clone https://github.com/pedroknigge/arquitectura-software-analyzer.git ~/.g
 ```
 
 Symlink or copy that folder into the skills directory of each agent you use (`~/.claude/skills/`, `~/.cursor/skills/`, `~/.codex/skills/`, `~/.agents/skills/`, …). Prefer `npx skills add` so updates stay one command.
+
+### fx
+
+[fx](https://fx.sh/docs/capabilities/skills) (Vercel, stable 0.0.21) loads `~/.agents/skills/` and `~/.fx/skills/`. Copy the skill folder into one of those roots. Do not symlink: fx does not follow links in `~/.fx/skills/`.
+
+```bash
+git clone https://github.com/pedroknigge/arquitectura-software-analyzer.git ~/.agents/skills/arquitectura-software-analyzer
+# or
+git clone https://github.com/pedroknigge/arquitectura-software-analyzer.git ~/.fx/skills/arquitectura-software-analyzer
+```
+
+Or with the Skills CLI (copies into `~/.agents/skills/`):
+
+```bash
+npx skills add pedroknigge/arquitectura-software-analyzer -a fx -g -y
+```
+
+Invoke with `$arquitectura-software-analyzer`.
 
 ## 🗂 Layout
 

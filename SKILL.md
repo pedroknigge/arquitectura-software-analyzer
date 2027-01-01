@@ -1,6 +1,6 @@
 ---
 name: arquitectura-software-analyzer
-description: "Use when the user asks to analyze, rank, or score a local codebase against software architecture principles (SoC, coupling, cohesion, maintainability, DIP, DDD). Not for production-readiness, security/CVE audits, performance-only profiling, PR-style code review, greenfield design, or documentation hubs. Triggers include analiza este repo, rankea la arquitectura, score de SoC coupling cohesion maintainability, architecture analyzer, deep architecture review, /arquitectura-software-analyzer."
+description: "Use when the user asks to analyze, rank, or score a local codebase against software architecture principles (SoC, coupling, cohesion, maintainability, DIP, DDD). Not for production-readiness, security/CVE audits, performance-only profiling, PR-style code review, greenfield design, or documentation hubs. Triggers include analiza este repo, rankea la arquitectura, score de SoC coupling cohesion maintainability, architecture analyzer, deep architecture review, /arquitectura-software-analyzer, $arquitectura-software-analyzer."
 license: MIT
 compatibility: Requires a filesystem, a shell, and Python 3.9+.
 metadata:
@@ -32,7 +32,7 @@ Rank a local codebase against architecture principles (SoC, coupling, cohesion, 
 
 ## Skill discovery
 
-Announce `Arquitectura Software Analyzer: installed | version: <VERSION or frontmatter> | path: <skill dir>`. `<this-skill>` is the directory that contains this `SKILL.md` (`~/.agents/skills/arquitectura-software-analyzer`, `~/.claude/skills/…`, `~/.grok/skills/…`, or the clone). Never assume Claude-only. If local version < published version on GitHub `pedroknigge/arquitectura-software-analyzer`, suggest `npx skills update arquitectura-software-analyzer -g -y`. No silent auto-patch. Details: `references/skill-discovery.md`.
+Announce `Arquitectura Software Analyzer: installed | version: <VERSION or frontmatter> | path: <skill dir>`. `<this-skill>` is the directory that contains this `SKILL.md` (`~/.agents/skills/arquitectura-software-analyzer`, `~/.fx/skills/…`, `~/.claude/skills/…`, `~/.grok/skills/…`, or the clone). Never assume Claude-only. If local version < published version on GitHub `pedroknigge/arquitectura-software-analyzer`, suggest `npx skills update arquitectura-software-analyzer -g -y`. No silent auto-patch. Details: `references/skill-discovery.md`.
 
 ## Workflow
 

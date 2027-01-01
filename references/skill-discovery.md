@@ -6,8 +6,8 @@ How agents detect that Arquitectura Software Analyzer is installed and current. 
 
 | Signal | Meaning |
 |--------|---------|
-| Skill path exists | `~/.agents/skills/arquitectura-software-analyzer/SKILL.md`, `~/.claude/skills/…`, `~/.grok/skills/…`, or a clone |
-| Host skill list | `npx skills list` / agent UI shows `arquitectura-software-analyzer` |
+| Skill path exists | `~/.agents/skills/arquitectura-software-analyzer/SKILL.md`, `~/.fx/skills/…`, `~/.claude/skills/…`, `~/.grok/skills/…`, or a clone |
+| Host skill list | `npx skills list` / fx `/skills` / `fx doctor skills` / agent UI shows `arquitectura-software-analyzer` |
 | Version | `VERSION` (one line) or YAML `metadata.version` in `SKILL.md` |
 
 Announce when relevant:
