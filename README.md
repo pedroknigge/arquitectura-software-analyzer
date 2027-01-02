@@ -2,6 +2,8 @@
 
 **Score a local codebase 0–10 against 15 architecture principles.**
 
+Website: [https://pedroknigge.github.io/arquitectura-software-analyzer/](https://pedroknigge.github.io/arquitectura-software-analyzer/)
+
 ```bash
 npx skills add pedroknigge/arquitectura-software-analyzer -g -y
 ```
@@ -20,7 +22,7 @@ npx skills add pedroknigge/arquitectura-software-analyzer -g -y
          rank the layers, not the vibes
 ```
 
-Pre-1.0 (`0.1.0`). An Agent Skill with a deterministic scorer. Not a production certification and not a layer linter.
+Pre-1.0 (`0.2.0`). An Agent Skill with a deterministic scorer. Not a production certification and not a layer linter.
 
 The agent inspects a local tree, runs `scripts/project_scanner.py`, scores fifteen principles (SoC, coupling, cohesion, DIP, DDD, …), and writes a scorecard. `scripts/score_report.py` recomputes overall (simple average) and rank. The HTML renderer styles the markdown; it does not score.
 
@@ -159,6 +161,7 @@ arquitectura-software-analyzer/
 │   └── render-report.py          # Markdown → HTML (no scores)
 ├── evals/                        # Planted fixtures + expected manifests
 ├── tests/
+├── site/                         # GitHub Pages landing page (not skill runtime)
 ├── references/
 │   ├── principles.md             # Definitions (only home)
 │   ├── scoring.md                # Formula, scale, rank bands
@@ -176,6 +179,14 @@ python3 -m py_compile scripts/project_scanner.py scripts/score_report.py scripts
 python3 -m unittest discover -s tests -v
 bash tests/test_doctor.sh
 ```
+
+Site checks (stdlib only):
+
+```bash
+python3 -m unittest tests.test_site -v
+```
+
+GitHub Pages publishes `site/` from `.github/workflows/pages.yml` after Pages is enabled with Source: GitHub Actions. If this repository is later connected to Vercel, Vercel can optionally run the same site-check command as its `buildCommand`, with `site` as the output directory. That option does not replace GitHub Actions or change hosting by itself.
 
 ## 📐 Contract (do not restate numbers here)
 

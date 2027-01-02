@@ -1,0 +1,59 @@
+# Arquitectura Software Analyzer
+
+> Arquitectura Software Analyzer is an Agent Skill that scores a local codebase 0–10 against 15 architecture principles, including coupling and cohesion. It is for developers and AI coding agents that need architecture analysis of an existing tree. It is not a production certification and not a layer linter.
+
+Canonical URL: https://pedroknigge.github.io/arquitectura-software-analyzer/
+Version: 0.2.0 (2026-08-30). License: MIT. Supported agents and platforms: Grok, Cursor, Codex, Windsurf, Copilot, Gemini CLI, fx, Claude Code via a symlink adapter, and other agents that read `~/.agents/skills/`. Requires a filesystem, a shell, and Python 3.9+. Scripts are stdlib only.
+
+### Install
+
+```bash
+npx skills add pedroknigge/arquitectura-software-analyzer -g -y
+```
+
+Do not pass `--copy`. After install, run `bash ~/.agents/skills/arquitectura-software-analyzer/doctor.sh`. One-off without installing: `npx skills use pedroknigge/arquitectura-software-analyzer`. Without Node, clone into `~/.agents/skills/arquitectura-software-analyzer`.
+
+Invoke with `/arquitectura-software-analyzer`, or `$arquitectura-software-analyzer` in fx.
+
+### When to use it
+
+Rank an existing local codebase against architecture principles such as separation of concerns, coupling, cohesion, DIP, and DDD. Deep mode is the default. Say “quick” or “rápido” for a short pass. File count does not switch modes.
+
+### When not to use it, and how it differs
+
+- Not a production certification and not a layer linter.
+- Production-readiness / anti-vibe / listo para prod → vibe-proof-auditor
+- Docs vs code / AGENTS.md hub → documentation-manager
+- Enforce layers / ArkGate gates → ark-*
+- Not a security/CVE audit, performance-only profile, PR diff review, greenfield design, or refactor implementation.
+
+### FAQ
+
+**What is Arquitectura Software Analyzer?**
+Arquitectura Software Analyzer is an Agent Skill that inspects a local codebase and scores it from 0 to 10 against fifteen architecture principles. It writes a markdown report, a JSON scorecard, and a styled HTML twin. It is for developers and AI coding agents reviewing an existing tree.
+
+**What does it score?**
+It scores fifteen principles with an integer from 0 to 10, including Separation of Concerns, High Cohesion, Low Coupling, Dependency Inversion and IoC, and Domain Alignment. Overall is the simple average of those fifteen integers. Ranks are Excellent, Good, Fair, or Poor.
+
+**Does it change my code?**
+No. It ranks and recommends. It does not implement a refactor or migrate layers. It writes arquitectura-audit-report.md, arquitectura-audit-report.json, and, on an interactive TTY, arquitectura-audit-report.html at the audited project root. It does not auto-commit.
+
+**Is it a production certification or a layer linter?**
+No. The README states it is not a production certification and not a layer linter. Production-readiness belongs to vibe-proof-auditor. Layer enforcement and ArkGate gates belong to ark-* skills.
+
+**Can I run it without installing?**
+Yes. Run npx skills use pedroknigge/arquitectura-software-analyzer for a one-off without installing. You can also clone the repository into ~/.agents/skills/arquitectura-software-analyzer if Node is unavailable.
+
+**How is the overall score calculated?**
+scripts/score_report.py computes overall as the sum of the 15 integer scores divided by 15, to one decimal, half up. There are no weights. Rank bands: Excellent at 8.5 or above, Good from 7.0 to 8.4, Fair from 5.5 to 6.9, and Poor at 5.4 or below.
+
+**What does it need?**
+A filesystem, a shell, and Python 3.9+. The scripts use only the Python standard library. Install with Node via npx skills, or clone without Node.
+
+### Docs
+
+- [README](https://github.com/pedroknigge/arquitectura-software-analyzer#readme)
+- [Full context](https://pedroknigge.github.io/arquitectura-software-analyzer/llms-full.txt)
+- [Source](https://github.com/pedroknigge/arquitectura-software-analyzer)
+- [Changelog](https://github.com/pedroknigge/arquitectura-software-analyzer/blob/main/CHANGELOG.md)
+- [Scoring](https://github.com/pedroknigge/arquitectura-software-analyzer/blob/main/references/scoring.md)
