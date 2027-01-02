@@ -26,15 +26,27 @@ The agent inspects a local tree, runs `scripts/project_scanner.py`, scores fifte
 
 Ranks stay English: **Excellent** · **Good** · **Fair** · **Poor**.
 
-Install once. It lands in every coding agent the [Skills CLI](https://github.com/vercel-labs/skills) finds (Grok, Claude Code, Cursor, Codex, Windsurf, Copilot, Gemini CLI, fx, and 70+ more).
+Install once. One real copy lives in `~/.agents/skills/arquitectura-software-analyzer`. Agents that read that tree (Grok, Cursor, Codex, Windsurf, Copilot, Gemini CLI, fx, and others) load it from there. Claude Code gets a symlink adapter.
 
 ## 📦 Install (all your agents, all projects)
+
+Paste this into your coding agent:
+
+```
+Install arquitectura-software-analyzer for this machine. Prefer `npx skills add pedroknigge/arquitectura-software-analyzer -g -y` without `--copy`. Keep one real copy at `~/.agents/skills/arquitectura-software-analyzer`. Do not clone or copy it into any other agent folder. Claude Code uses a symlink adapter under `~/.claude/skills/` that points at the canonical copy. After install, run `bash doctor.sh` from the skill directory. If doctor reports duplicates, run `bash doctor.sh --fix`. Invoke as `/arquitectura-software-analyzer`, or `$arquitectura-software-analyzer` in fx.
+```
+
+Then run the matching platform command:
 
 ```bash
 npx skills add pedroknigge/arquitectura-software-analyzer -g -y
 ```
 
-`-g` = global (home directory, every project). Omit it to install only in the current repo. `-y` skips prompts. The CLI auto-detects installed agents and **symlinks** them to one copy, so updates are a single pull.
+`-g` = global (home directory, every project). Omit it to install only in the current repo. `-y` skips prompts. Do **not** pass `--copy`: copies in agent folders become duplicates. After the CLI finishes, check placement:
+
+```bash
+bash ~/.agents/skills/arquitectura-software-analyzer/doctor.sh
+```
 
 This repo is a valid Agent Skill (`SKILL.md` at the root) per [agentskills.io](https://agentskills.io/specification).
 
@@ -42,6 +54,7 @@ This repo is a valid Agent Skill (`SKILL.md` at the root) per [agentskills.io](h
 
 ```bash
 npx skills update arquitectura-software-analyzer -g -y
+bash ~/.agents/skills/arquitectura-software-analyzer/doctor.sh
 ```
 
 Or update every installed skill:
@@ -49,6 +62,8 @@ Or update every installed skill:
 ```bash
 npx skills update -g -y
 ```
+
+If doctor reports duplicates, run `bash ~/.agents/skills/arquitectura-software-analyzer/doctor.sh --fix`.
 
 ## 🧭 Use
 
@@ -84,29 +99,45 @@ npx skills use pedroknigge/arquitectura-software-analyzer
 
 ## 📁 Manual copy (no Node)
 
-```bash
-git clone https://github.com/pedroknigge/arquitectura-software-analyzer.git ~/.grok/skills/arquitectura-software-analyzer
-```
-
-Symlink or copy that folder into the skills directory of each agent you use (`~/.claude/skills/`, `~/.cursor/skills/`, `~/.codex/skills/`, `~/.agents/skills/`, …). Prefer `npx skills add` so updates stay one command.
-
-### fx
-
-[fx](https://fx.sh/docs/capabilities/skills) (Vercel, stable 0.0.21) loads `~/.agents/skills/` and `~/.fx/skills/`. Copy the skill folder into one of those roots. Do not symlink: fx does not follow links in `~/.fx/skills/`.
+Clone into the canonical skills directory only:
 
 ```bash
 git clone https://github.com/pedroknigge/arquitectura-software-analyzer.git ~/.agents/skills/arquitectura-software-analyzer
-# or
-git clone https://github.com/pedroknigge/arquitectura-software-analyzer.git ~/.fx/skills/arquitectura-software-analyzer
+bash ~/.agents/skills/arquitectura-software-analyzer/doctor.sh
 ```
 
-Or with the Skills CLI (copies into `~/.agents/skills/`):
+`doctor.sh` is a dry run. If it reports duplicates or a missing Claude adapter, clean them:
 
 ```bash
-npx skills add pedroknigge/arquitectura-software-analyzer -a fx -g -y
+bash ~/.agents/skills/arquitectura-software-analyzer/doctor.sh --fix
 ```
 
-Invoke with `$arquitectura-software-analyzer`.
+Project scope (current repo):
+
+```bash
+git clone https://github.com/pedroknigge/arquitectura-software-analyzer.git .agents/skills/arquitectura-software-analyzer
+bash .agents/skills/arquitectura-software-analyzer/doctor.sh --project
+```
+
+[fx](https://fx.sh/docs/capabilities/skills) reads `~/.agents/skills/` (and project `.agents/skills/`). Invoke with `$arquitectura-software-analyzer`. Two folders with the same name make `$name` load neither, so keep a single canonical copy.
+
+## 🩺 Doctor
+
+```bash
+bash doctor.sh                  # dry run; lists duplicates; writes nothing
+bash doctor.sh --json           # same report as JSON
+bash doctor.sh --fix            # move owned duplicates into trash; create the Claude adapter if needed
+bash doctor.sh --project        # scan the current project instead of $HOME
+```
+
+Exit codes: `0` clean, `1` findings, `2` usage error.
+
+`--fix` **moves** (never deletes) owned copies and leftover links into:
+
+- global: `~/.agents/.skill-trash/<YYYYmmdd-HHMMSS>/…`
+- project: `<project>/.agents/.skill-trash/<YYYYmmdd-HHMMSS>/…`
+
+Restore a moved path by moving it back out of that trash folder. Foreign folders (different frontmatter `name:`, or no `SKILL.md`) and unrelated skills are never touched. A second `--fix` is a no-op.
 
 ## 🗂 Layout
 
@@ -117,6 +148,7 @@ arquitectura-software-analyzer/
 ├── CHANGELOG.md
 ├── VERSION
 ├── LICENSE
+├── doctor.sh                     # Placement doctor (skill install contract v1)
 ├── action.yml                    # Composite: score_report.py
 ├── scripts/
 │   ├── project_scanner.py        # Languages, LOC, stack, hotspots
@@ -142,6 +174,7 @@ Python **3.9+**. Scripts are stdlib only.
 ```bash
 python3 -m py_compile scripts/project_scanner.py scripts/score_report.py scripts/compare-eval.py scripts/render-report.py scripts/report_parse.py scripts/report_theme.py
 python3 -m unittest discover -s tests -v
+bash tests/test_doctor.sh
 ```
 
 ## 📐 Contract (do not restate numbers here)
@@ -159,6 +192,7 @@ python3 -m unittest discover -s tests -v
 | Planted evals | `evals/` |
 | Floors / ceilings / baseline | `scripts/compare-eval.py` |
 | Install path / upgrade | `references/skill-discovery.md` |
+| Placement doctor / duplicate cleanup | `doctor.sh` |
 
 ## 🔗 Related skills
 

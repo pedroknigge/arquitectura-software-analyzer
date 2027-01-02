@@ -20,6 +20,8 @@ jobs:
         run: python3 -m py_compile scripts/project_scanner.py scripts/score_report.py scripts/compare-eval.py scripts/render-report.py scripts/report_parse.py scripts/report_theme.py
       - name: Test
         run: python3 -m unittest discover -s tests -v
+      - name: Doctor E2E
+        run: bash tests/test_doctor.sh
 
   gitleaks:
     runs-on: ubuntu-latest
