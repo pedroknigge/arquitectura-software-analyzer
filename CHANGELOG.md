@@ -2,6 +2,15 @@
 
 Public numbering is **0.2.0**.
 
+## Unreleased
+
+Skill install contract v1: one real copy in `.agents/skills`, Claude adapter symlink only, `doctor.sh` lists duplicates and `--fix` moves owned leftovers to `.agents/.skill-trash/`.
+
+- Install docs: copy-paste agent prompt, then `npx skills add pedroknigge/arquitectura-software-analyzer -g -y` without `--copy`. Manual clone goes to `~/.agents/skills/arquitectura-software-analyzer` only.
+- Removed instructions that cloned into `~/.grok/skills/` or `~/.fx/skills/` or copied the skill into each agent folder.
+- Vendored `doctor.sh` (`skill-place.sh`) with `install`, `cleanup_legacy`, `doctor`, and `uninstall`.
+- E2E: `tests/test_doctor.sh`.
+
 ## 0.2.0
 
 Sharper agent contract: less token waste, clearer when-not, stronger evidence pointer, parse-safe language.

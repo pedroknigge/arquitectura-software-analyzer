@@ -32,7 +32,7 @@ Rank a local codebase against architecture principles (SoC, coupling, cohesion, 
 
 ## Skill discovery
 
-Announce `Arquitectura Software Analyzer: installed | version: <VERSION or frontmatter> | path: <skill dir>`. `<this-skill>` is the directory that contains this `SKILL.md` (`~/.agents/skills/arquitectura-software-analyzer`, `~/.fx/skills/…`, `~/.claude/skills/…`, `~/.grok/skills/…`, or the clone). Never assume Claude-only. If local version < published version on GitHub `pedroknigge/arquitectura-software-analyzer`, suggest `npx skills update arquitectura-software-analyzer -g -y`. No silent auto-patch. Details: `references/skill-discovery.md`.
+Announce `Arquitectura Software Analyzer: installed | version: <VERSION or frontmatter> | path: <skill dir>`. `<this-skill>` is the directory that contains this `SKILL.md` (canonical `~/.agents/skills/arquitectura-software-analyzer`, a Claude Code adapter that resolves there, or the clone). Never assume Claude-only. If local version < published version on GitHub `pedroknigge/arquitectura-software-analyzer`, suggest `npx skills update arquitectura-software-analyzer -g -y`. No silent auto-patch. Details: `references/skill-discovery.md`. Placement duplicates: `bash doctor.sh` then `bash doctor.sh --fix`.
 
 ## Workflow
 

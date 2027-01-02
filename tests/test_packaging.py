@@ -21,8 +21,9 @@ class PackagingTests(unittest.TestCase):
         self.assertNotIn("~/.claude/skills/arquitectura-software-analyzer", skill)
         self.assertIn("<this-skill>/scripts/project_scanner.py", skill)
         self.assertIn("~/.agents/skills/", skill)
-        self.assertIn("~/.fx/skills/", skill)
+        self.assertNotIn("~/.fx/skills/", skill)
         self.assertIn("$arquitectura-software-analyzer", skill)
+        self.assertIn("doctor.sh", skill)
 
     def test_fx_supported_agent_docs(self) -> None:
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -31,17 +32,34 @@ class PackagingTests(unittest.TestCase):
         )
         self.assertIn("fx", readme)
         self.assertIn("~/.agents/skills/", readme)
-        self.assertIn("~/.fx/skills/", readme)
+        self.assertNotIn(
+            "git clone https://github.com/pedroknigge/arquitectura-software-analyzer.git ~/.fx/skills/",
+            readme,
+        )
+        self.assertNotIn(
+            "git clone https://github.com/pedroknigge/arquitectura-software-analyzer.git ~/.grok/skills/",
+            readme,
+        )
         self.assertIn(
-            "npx skills add pedroknigge/arquitectura-software-analyzer -a fx",
+            "npx skills add pedroknigge/arquitectura-software-analyzer -g -y",
+            readme,
+        )
+        self.assertNotIn(
+            "npx skills add pedroknigge/arquitectura-software-analyzer -g -y --copy",
             readme,
         )
         self.assertIn("$arquitectura-software-analyzer", readme)
-        self.assertIn("Copy the skill folder", readme)
-        self.assertIn("Do not symlink", readme)
-        self.assertIn("~/.fx/skills/", discovery)
+        self.assertIn("doctor.sh --fix", readme)
+        self.assertIn(".skill-trash", readme)
+        self.assertIn("Paste this into your coding agent", readme)
+        self.assertNotIn(
+            "git clone https://github.com/pedroknigge/arquitectura-software-analyzer.git ~/.fx/skills/",
+            discovery,
+        )
         self.assertIn("fx doctor skills", discovery)
         self.assertIn("/skills", discovery)
+        self.assertTrue((ROOT / "doctor.sh").is_file())
+        self.assertTrue((ROOT / "tests" / "test_doctor.sh").is_file())
 
     def test_rank_bands_live_in_scoring_only(self) -> None:
         skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
