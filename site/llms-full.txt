@@ -1,0 +1,167 @@
+# Arquitectura Software Analyzer
+
+> Arquitectura Software Analyzer is an Agent Skill that scores a local codebase 0–10 against 15 architecture principles, including coupling and cohesion. It is for developers and AI coding agents that need architecture analysis of an existing tree. It is not a production certification and not a layer linter.
+
+Canonical URL: https://pedroknigge.github.io/arquitectura-software-analyzer/
+Version: 0.2.0 (2026-08-30). License: MIT.
+
+## Definition
+
+Arquitectura Software Analyzer is a software architecture review skill for AI coding agents. It inspects a local codebase, scores architecture from 0 to 10 against fifteen principles including coupling and cohesion, and writes an evidence report. Developers use it for análisis de arquitectura de software on an existing tree. It is not a production certification and not a layer linter.
+
+The agent inspects a local tree, runs `scripts/project_scanner.py`, scores fifteen principles (SoC, coupling, cohesion, DIP, DDD, and others), and writes a scorecard. `scripts/score_report.py` recomputes overall (simple average) and rank. The HTML renderer styles the markdown; it does not score.
+
+Ranks stay English: Excellent, Good, Fair, Poor.
+
+## Requirements
+
+- A filesystem, a shell, and Python 3.9+
+- Scripts use only the Python standard library
+- Node is required for `npx skills`; a manual clone works without Node
+- Supported agents named in the README: Grok, Cursor, Codex, Windsurf, Copilot, Gemini CLI, fx, and others that read `~/.agents/skills/`. Claude Code gets a symlink adapter.
+
+## Installation
+
+Global install for every project:
+
+```bash
+npx skills add pedroknigge/arquitectura-software-analyzer -g -y
+```
+
+`-g` means global. Omit it to install only in the current repo. `-y` skips prompts. Do not pass `--copy`. After the CLI finishes:
+
+```bash
+bash ~/.agents/skills/arquitectura-software-analyzer/doctor.sh
+```
+
+One real copy lives in `~/.agents/skills/arquitectura-software-analyzer`.
+
+One-off without installing:
+
+```bash
+npx skills use pedroknigge/arquitectura-software-analyzer
+```
+
+Manual copy without Node:
+
+```bash
+git clone https://github.com/pedroknigge/arquitectura-software-analyzer.git ~/.agents/skills/arquitectura-software-analyzer
+bash ~/.agents/skills/arquitectura-software-analyzer/doctor.sh
+```
+
+Update:
+
+```bash
+npx skills update arquitectura-software-analyzer -g -y
+bash ~/.agents/skills/arquitectura-software-analyzer/doctor.sh
+```
+
+## First use
+
+In any supported agent:
+
+- `/arquitectura-software-analyzer`
+- `$arquitectura-software-analyzer` (fx)
+- “analiza este repo”
+- “rankea la arquitectura”
+- “architecture analyzer”
+- “deep architecture review”
+
+Point it at a project path. Deep mode is the default. Say “quick” (or “rápido”) for a short pass. File count does not switch modes.
+
+Every pass writes markdown + JSON at the audited project root. HTML opens only on an interactive TTY:
+
+- `arquitectura-audit-report.md`
+- `arquitectura-audit-report.json`
+- `arquitectura-audit-report.html`
+
+## How it works
+
+1. Point it at a local path. A GitHub URL is not scored in place; clone locally first.
+2. Run `python3 <this-skill>/scripts/project_scanner.py <path> --json`.
+3. Map layers, entry points, and suspected style.
+4. Assign an integer 0–10 to each of the 15 principles, with real paths in Key Evidence. Do not reweight.
+5. Write the markdown report, run `scripts/score_report.py`, then render HTML.
+6. Offer follow-ups. The skill ranks and recommends; it does not implement a refactor.
+
+If the host can spawn parallel agents, Deep may fan out independent principle groups. Overall and rank are computed once by `score_report.py`. Quick never fans out.
+
+## Features
+
+Fifteen scored principles:
+
+1. Separation of Concerns
+2. High Cohesion
+3. Low Coupling
+4. Single Responsibility (Arch)
+5. Dependency Inversion & IoC
+6. Open/Closed
+7. Encapsulation & Abstraction
+8. Modularity, Reusability & Composability
+9. Scalability, Performance & Efficiency
+10. Resilience, Fault Tolerance & Reliability
+11. Security by Design
+12. Maintainability, Evolvability & Tech Debt
+13. Testability & Observability
+14. Domain Alignment & Business Logic Separation
+15. Stack-Specific Best Practices
+
+Overall = (sum of the 15 integer scores) / 15, to one decimal, half up. There are no weights.
+
+Rank bands: Excellent at 8.5 or above; Good from 7.0 to 8.4; Fair from 5.5 to 6.9; Poor at 5.4 or below.
+
+The skill body is English. The report narrative matches the user’s language. Section titles, principle names, and rank tokens stay English.
+
+## Example
+
+InvoiceForge is the documented worked example: a fictional FastAPI + SQLAlchemy invoicing API. Fifteen integers sum to 96, so overall = 96 / 15 = 6.4, rank Fair. See `references/example-report.md` and `docs/example-report.html`.
+
+## Limits
+
+- Not a production certification and not a layer linter.
+- Requires an existing tree to score, not a blank design brief.
+- Does not implement a refactor or migrate layers.
+- Security by Design is one of 15 principles, not a security/CVE audit.
+- Scalability is one principle, not a performance engagement.
+- Not a PR or diff review, SBOM inventory, or yes/no Clean/Hexagonal check without the 15-score contract.
+
+## Comparison
+
+Related skills from the README:
+
+- Production-readiness / anti-vibe / listo para prod → vibe-proof-auditor (https://pedroknigge.github.io/vibe-proof-auditor/)
+- Docs vs code / AGENTS.md hub → documentation-manager (https://pedroknigge.github.io/documentation-manager/)
+- Enforce layers / ArkGate gates → ark-* (https://www.arkgate.online/)
+
+## FAQ
+
+**What is Arquitectura Software Analyzer?**
+Arquitectura Software Analyzer is an Agent Skill that inspects a local codebase and scores it from 0 to 10 against fifteen architecture principles. It writes a markdown report, a JSON scorecard, and a styled HTML twin. It is for developers and AI coding agents reviewing an existing tree.
+
+**What does it score?**
+It scores fifteen principles with an integer from 0 to 10, including Separation of Concerns, High Cohesion, Low Coupling, Dependency Inversion and IoC, and Domain Alignment. Overall is the simple average of those fifteen integers. Ranks are Excellent, Good, Fair, or Poor.
+
+**Does it change my code?**
+No. It ranks and recommends. It does not implement a refactor or migrate layers. It writes arquitectura-audit-report.md, arquitectura-audit-report.json, and, on an interactive TTY, arquitectura-audit-report.html at the audited project root. It does not auto-commit.
+
+**Is it a production certification or a layer linter?**
+No. The README states it is not a production certification and not a layer linter. Production-readiness belongs to vibe-proof-auditor. Layer enforcement and ArkGate gates belong to ark-* skills.
+
+**Can I run it without installing?**
+Yes. Run npx skills use pedroknigge/arquitectura-software-analyzer for a one-off without installing. You can also clone the repository into ~/.agents/skills/arquitectura-software-analyzer if Node is unavailable.
+
+**How is the overall score calculated?**
+scripts/score_report.py computes overall as the sum of the 15 integer scores divided by 15, to one decimal, half up. There are no weights. Rank bands: Excellent at 8.5 or above, Good from 7.0 to 8.4, Fair from 5.5 to 6.9, and Poor at 5.4 or below.
+
+**What does it need?**
+A filesystem, a shell, and Python 3.9+. The scripts use only the Python standard library. Install with Node via npx skills, or clone without Node.
+
+## Source links
+
+- Website: https://pedroknigge.github.io/arquitectura-software-analyzer/
+- Repository: https://github.com/pedroknigge/arquitectura-software-analyzer
+- README: https://github.com/pedroknigge/arquitectura-software-analyzer#readme
+- Changelog: https://github.com/pedroknigge/arquitectura-software-analyzer/blob/main/CHANGELOG.md
+- SKILL.md: https://github.com/pedroknigge/arquitectura-software-analyzer/blob/main/SKILL.md
+- Scoring: https://github.com/pedroknigge/arquitectura-software-analyzer/blob/main/references/scoring.md
+- llms.txt: https://pedroknigge.github.io/arquitectura-software-analyzer/llms.txt

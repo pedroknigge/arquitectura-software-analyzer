@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Arquitectura Software Analyzer — Score software architecture 0–10</title>
+  <meta name="description" content="Arquitectura Software Analyzer scores a local codebase 0–10 on 15 architecture principles. An Agent Skill for developers and AI coding agents.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://pedroknigge.github.io/arquitectura-software-analyzer/">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
+  <link rel="sitemap" type="application/xml" href="https://pedroknigge.github.io/arquitectura-software-analyzer/sitemap.xml">
+  <link rel="stylesheet" href="assets/styles.css">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Arquitectura Software Analyzer">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:url" content="https://pedroknigge.github.io/arquitectura-software-analyzer/">
+  <meta property="og:title" content="Arquitectura Software Analyzer — Score software architecture 0–10">
+  <meta property="og:description" content="Arquitectura Software Analyzer scores a local codebase 0–10 on 15 architecture principles. An Agent Skill for developers and AI coding agents.">
+  <meta property="og:image" content="https://pedroknigge.github.io/arquitectura-software-analyzer/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Arquitectura Software Analyzer: score a local codebase 0-10 against 15 architecture principles">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Arquitectura Software Analyzer — Score software architecture 0–10">
+  <meta name="twitter:description" content="Arquitectura Software Analyzer scores a local codebase 0–10 on 15 architecture principles. An Agent Skill for developers and AI coding agents.">
+  <meta name="twitter:image" content="https://pedroknigge.github.io/arquitectura-software-analyzer/assets/og.png">
+  <meta name="twitter:image:alt" content="Arquitectura Software Analyzer: score a local codebase 0-10 against 15 architecture principles">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://pedroknigge.github.io/arquitectura-software-analyzer/#website",
+        "url": "https://pedroknigge.github.io/arquitectura-software-analyzer/",
+        "name": "Arquitectura Software Analyzer",
+        "inLanguage": "en"
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://pedroknigge.github.io/arquitectura-software-analyzer/#webpage",
+        "url": "https://pedroknigge.github.io/arquitectura-software-analyzer/",
+        "name": "Arquitectura Software Analyzer — Score software architecture 0–10",
+        "isPartOf": {"@id": "https://pedroknigge.github.io/arquitectura-software-analyzer/#website"},
+        "about": {"@id": "https://pedroknigge.github.io/arquitectura-software-analyzer/#software"},
+        "inLanguage": "en",
+        "dateModified": "2027-01-02"
+      },
+      {
+        "@type": ["SoftwareApplication", "SoftwareSourceCode"],
+        "@id": "https://pedroknigge.github.io/arquitectura-software-analyzer/#software",
+        "name": "Arquitectura Software Analyzer",
+        "description": "An Agent Skill that scores a local codebase 0–10 against 15 architecture principles, including coupling and cohesion. It writes an evidence report for developers and AI coding agents.",
+        "url": "https://pedroknigge.github.io/arquitectura-software-analyzer/",
+        "image": "https://pedroknigge.github.io/arquitectura-software-analyzer/assets/og.png",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Any OS with a filesystem, a shell, and Python 3.9+",
+        "softwareVersion": "0.2.0",
+        "codeRepository": "https://github.com/pedroknigge/arquitectura-software-analyzer",
+        "license": "https://opensource.org/license/mit",
+        "isAccessibleForFree": true,
+        "author": {"@type": "Person", "name": "Pedro Knigge", "url": "https://github.com/pedroknigge"},
+        "sameAs": ["https://github.com/pedroknigge/arquitectura-software-analyzer"],
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://pedroknigge.github.io/arquitectura-software-analyzer/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is Arquitectura Software Analyzer?",
+            "acceptedAnswer": {"@type": "Answer", "text": "Arquitectura Software Analyzer is an Agent Skill that inspects a local codebase and scores it from 0 to 10 against fifteen architecture principles. It writes a markdown report, a JSON scorecard, and a styled HTML twin. It is for developers and AI coding agents reviewing an existing tree."}
+          },
+          {
+            "@type": "Question",
+            "name": "What does it score?",
+            "acceptedAnswer": {"@type": "Answer", "text": "It scores fifteen principles with an integer from 0 to 10, including Separation of Concerns, High Cohesion, Low Coupling, Dependency Inversion and IoC, and Domain Alignment. Overall is the simple average of those fifteen integers. Ranks are Excellent, Good, Fair, or Poor."}
+          },
+          {
+            "@type": "Question",
+            "name": "Does it change my code?",
+            "acceptedAnswer": {"@type": "Answer", "text": "No. It ranks and recommends. It does not implement a refactor or migrate layers. It writes arquitectura-audit-report.md, arquitectura-audit-report.json, and, on an interactive TTY, arquitectura-audit-report.html at the audited project root. It does not auto-commit."}
+          },
+          {
+            "@type": "Question",
+            "name": "Is it a production certification or a layer linter?",
+            "acceptedAnswer": {"@type": "Answer", "text": "No. The README states it is not a production certification and not a layer linter. Production-readiness belongs to vibe-proof-auditor. Layer enforcement and ArkGate gates belong to ark-* skills."}
+          },
+          {
+            "@type": "Question",
+            "name": "Can I run it without installing?",
+            "acceptedAnswer": {"@type": "Answer", "text": "Yes. Run npx skills use pedroknigge/arquitectura-software-analyzer for a one-off without installing. You can also clone the repository into ~/.agents/skills/arquitectura-software-analyzer if Node is unavailable."}
+          },
+          {
+            "@type": "Question",
+            "name": "How is the overall score calculated?",
+            "acceptedAnswer": {"@type": "Answer", "text": "scripts/score_report.py computes overall as the sum of the 15 integer scores divided by 15, to one decimal, half up. There are no weights. Rank bands: Excellent at 8.5 or above, Good from 7.0 to 8.4, Fair from 5.5 to 6.9, and Poor at 5.4 or below."}
+          },
+          {
+            "@type": "Question",
+            "name": "What does it need?",
+            "acceptedAnswer": {"@type": "Answer", "text": "A filesystem, a shell, and Python 3.9+. The scripts use only the Python standard library. Install with Node via npx skills, or clone without Node."}
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <script>document.documentElement.classList.add("js")</script>
+  <script src="assets/copy.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site">
+    <div class="wrap bar">
+      <a class="brand" href="#hero">Arquitectura Software Analyzer</a>
+      <nav aria-label="Primary">
+        <a href="#what">What it is</a>
+        <a href="#how">How it works</a>
+        <a href="#example">Example</a>
+        <a href="#install">Install</a>
+        <a href="#when">When to use</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <section id="hero">
+      <p class="kicker">Software architecture review skill</p>
+      <h1>Score software architecture 0–10</h1>
+      <p class="lead">Arquitectura Software Analyzer scores a local codebase against 15 architecture principles, including coupling and cohesion review. It is for developers and AI coding agents that need architecture analysis of an existing tree.</p>
+      <p class="definition">Arquitectura Software Analyzer is a software architecture review skill for AI coding agents. It inspects a local codebase, scores architecture from 0 to 10 against fifteen principles including coupling and cohesion, and writes an evidence report. Developers use it for análisis de arquitectura de software on an existing tree. It is not a production certification and not a layer linter.</p>
+      <div class="install">
+        <pre id="install-cmd"><code>npx skills add pedroknigge/arquitectura-software-analyzer -g -y</code></pre>
+        <button class="btn copy-btn" type="button" data-copy="#install-cmd">Copy install command</button>
+      </div>
+      <p class="note">Requires a filesystem, a shell, and Python 3.9+. Version 0.2.0 (2026-08-30). MIT licensed.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#install">Install and first use</a>
+        <a class="btn" href="https://github.com/pedroknigge/arquitectura-software-analyzer">View on GitHub</a>
+      </div>
+    </section>
+
+    <section id="what">
+      <h2>What is Arquitectura Software Analyzer?</h2>
+      <p>Arquitectura Software Analyzer is an Agent Skill with a deterministic scorer. The agent inspects a local tree, runs <code>scripts/project_scanner.py</code>, scores fifteen principles, and writes a scorecard. <code>scripts/score_report.py</code> recomputes overall as a simple average and assigns the rank. The HTML renderer styles the markdown; it does not score.</p>
+      <p>The skill body is English. The report narrative matches the user’s language. Section titles, principle names, and rank tokens stay English so the scorer can parse the file. Ranks stay English: Excellent, Good, Fair, Poor.</p>
+    </section>
+
+    <section id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><strong>Point it at a local path.</strong> If the project root is missing, the agent asks once. A GitHub URL is not scored in place; clone the tree locally first.</li>
+        <li><strong>Scan the tree.</strong> The agent runs <code>python3 &lt;this-skill&gt;/scripts/project_scanner.py &lt;path&gt; --json</code> and captures the quantitative snapshot. It does not simulate that output.</li>
+        <li><strong>Map structure.</strong> It identifies layers, entry points, and the suspected style, such as layered, hexagonal, or modular monolith. Deep mode is the default.</li>
+        <li><strong>Score 15 principles.</strong> Each principle gets an integer from 0 to 10, with real paths in Key Evidence. The agent does not reweight scores.</li>
+        <li><strong>Write and recompute.</strong> The agent writes the markdown report, runs <code>scripts/score_report.py</code> to recompute overall and rank, then renders HTML. HTML opens only on an interactive TTY when <code>CI</code> is unset.</li>
+        <li><strong>Offer follow-ups.</strong> It can offer a deeper dive on one principle, a concrete refactor recommendation, or a C4 diagram, in the user’s language. It does not implement the refactor.</li>
+      </ol>
+      <h3>Deep and Quick</h3>
+      <p>Deep is the default: scanner, structure, and all 15 principles with evidence that meets the Deep gates in <code>references/scoring.md</code>. Quick runs only when the user asks for a short pass, such as “quick” or “rápido”. File count does not switch modes. If the host can spawn parallel agents, Deep may fan out independent principle groups; overall and rank are computed once by <code>score_report.py</code>.</p>
+    </section>
+
+    <section id="example">
+      <h2>Example from the docs</h2>
+      <p>The worked example is InvoiceForge, a fictional FastAPI and SQLAlchemy invoicing API documented in <a href="https://github.com/pedroknigge/arquitectura-software-analyzer/blob/main/references/example-report.md">references/example-report.md</a> and <a href="https://github.com/pedroknigge/arquitectura-software-analyzer/blob/main/docs/example-report.html">docs/example-report.html</a>. The fifteen integers sum to 96, so overall is 96 / 15 = 6.4 and the rank is Fair.</p>
+      <div class="table-wrap">
+        <table>
+          <caption>InvoiceForge worked example, labeled as an example from the docs</caption>
+          <thead>
+            <tr>
+              <th>Field</th>
+              <th>Documented value</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Project</td><td>InvoiceForge (fictional)</td></tr>
+            <tr><td>Audit mode</td><td>Deep</td></tr>
+            <tr><td>Overall Score</td><td>6.4 / 10</td></tr>
+            <tr><td>Rank</td><td>Fair</td></tr>
+            <tr><td>Evidence coverage</td><td>100%</td></tr>
+            <tr><td>Sample finding</td><td><code>src/api/invoices.py</code> mixes HTTP, SQL, and tax rules</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>This is a documentation example, not a live audit of a public product.</p>
+    </section>
+
+    <section id="install">
+      <h2>Install and first use</h2>
+      <p>Install once for every project on the machine. One real copy lives in <code>~/.agents/skills/arquitectura-software-analyzer</code>. Agents that read that tree, including Grok, Cursor, Codex, Windsurf, Copilot, Gemini CLI, fx, and others, load it from there. Claude Code gets a symlink adapter. Do not pass <code>--copy</code>.</p>
+      <div class="install">
+        <pre id="install-cmd-2"><code>npx skills add pedroknigge/arquitectura-software-analyzer -g -y</code></pre>
+        <button class="btn copy-btn" type="button" data-copy="#install-cmd-2">Copy install command</button>
+      </div>
+      <p><code>-g</code> installs globally. Omit it to install only in the current repo. <code>-y</code> skips prompts. After the CLI finishes:</p>
+      <pre><code>bash ~/.agents/skills/arquitectura-software-analyzer/doctor.sh</code></pre>
+      <h3>First use</h3>
+      <p>In a supported agent, invoke <code>/arquitectura-software-analyzer</code>, or <code>$arquitectura-software-analyzer</code> in fx. You can also say “architecture analyzer”, “deep architecture review”, “analiza este repo”, or “rankea la arquitectura”. Point it at a project path.</p>
+      <p>Every pass writes these files at the audited project root:</p>
+      <ul class="plain">
+        <li><code>arquitectura-audit-report.md</code> — evidence report</li>
+        <li><code>arquitectura-audit-report.json</code> — computed overall, rank, and scores</li>
+        <li><code>arquitectura-audit-report.html</code> — styled twin, opened only on an interactive TTY</li>
+      </ul>
+      <h3>One-off without installing</h3>
+      <pre><code>npx skills use pedroknigge/arquitectura-software-analyzer</code></pre>
+      <h3>Manual copy without Node</h3>
+      <pre><code>git clone https://github.com/pedroknigge/arquitectura-software-analyzer.git ~/.agents/skills/arquitectura-software-analyzer
+bash ~/.agents/skills/arquitectura-software-analyzer/doctor.sh</code></pre>
+    </section>
+
+    <section id="when">
+      <h2>When to use it and how it differs</h2>
+      <div class="grid">
+        <article class="card">
+          <h3>Use it when</h3>
+          <p>You need to rank an existing local codebase against architecture principles such as separation of concerns, coupling, cohesion, DIP, and DDD. The skill requires a tree to score.</p>
+        </article>
+        <article class="card">
+          <h3>Do not use it when</h3>
+          <p>You need a production-readiness verdict, a security or CVE audit, performance-only profiling, a PR diff review, a greenfield design with no codebase, or a yes/no Clean or Hexagonal check without the 15-score contract.</p>
+        </article>
+      </div>
+      <h3>Limits</h3>
+      <p>It is not a production certification and not a layer linter. It ranks and recommends; it does not execute a refactor or migrate layers. Security by Design is one of the 15 principles, not a full security audit. Scalability is one principle, not a performance engagement.</p>
+      <h3>Related skills</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Need</th>
+              <th>Use instead</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Production-readiness, anti-vibe, listo para prod</td>
+              <td><a href="https://pedroknigge.github.io/vibe-proof-auditor/">Vibe-Proof Auditor</a></td>
+            </tr>
+            <tr>
+              <td>Docs versus code, AGENTS.md hub</td>
+              <td><a href="https://pedroknigge.github.io/documentation-manager/">Documentation Manager</a></td>
+            </tr>
+            <tr>
+              <td>Enforce layers and ArkGate gates</td>
+              <td><a href="https://www.arkgate.online/">ArkGate</a> (<code>ark-*</code>)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="faq">
+      <h2>FAQ</h2>
+      <details>
+        <summary>What is Arquitectura Software Analyzer?</summary>
+        <p>Arquitectura Software Analyzer is an Agent Skill that inspects a local codebase and scores it from 0 to 10 against fifteen architecture principles. It writes a markdown report, a JSON scorecard, and a styled HTML twin. It is for developers and AI coding agents reviewing an existing tree.</p>
+      </details>
+      <details>
+        <summary>What does it score?</summary>
+        <p>It scores fifteen principles with an integer from 0 to 10, including Separation of Concerns, High Cohesion, Low Coupling, Dependency Inversion and IoC, and Domain Alignment. Overall is the simple average of those fifteen integers. Ranks are Excellent, Good, Fair, or Poor.</p>
+      </details>
+      <details>
+        <summary>Does it change my code?</summary>
+        <p>No. It ranks and recommends. It does not implement a refactor or migrate layers. It writes arquitectura-audit-report.md, arquitectura-audit-report.json, and, on an interactive TTY, arquitectura-audit-report.html at the audited project root. It does not auto-commit.</p>
+      </details>
+      <details>
+        <summary>Is it a production certification or a layer linter?</summary>
+        <p>No. The README states it is not a production certification and not a layer linter. Production-readiness belongs to vibe-proof-auditor. Layer enforcement and ArkGate gates belong to ark-* skills.</p>
+      </details>
+      <details>
+        <summary>Can I run it without installing?</summary>
+        <p>Yes. Run npx skills use pedroknigge/arquitectura-software-analyzer for a one-off without installing. You can also clone the repository into ~/.agents/skills/arquitectura-software-analyzer if Node is unavailable.</p>
+      </details>
+      <details>
+        <summary>How is the overall score calculated?</summary>
+        <p>scripts/score_report.py computes overall as the sum of the 15 integer scores divided by 15, to one decimal, half up. There are no weights. Rank bands: Excellent at 8.5 or above, Good from 7.0 to 8.4, Fair from 5.5 to 6.9, and Poor at 5.4 or below.</p>
+      </details>
+      <details>
+        <summary>What does it need?</summary>
+        <p>A filesystem, a shell, and Python 3.9+. The scripts use only the Python standard library. Install with Node via npx skills, or clone without Node.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="site">
+    <div class="wrap footer-grid">
+      <div>
+        <h2>Project</h2>
+        <ul>
+          <li><a href="https://github.com/pedroknigge/arquitectura-software-analyzer">Repository</a></li>
+          <li><a href="https://github.com/pedroknigge/arquitectura-software-analyzer#readme">Documentation</a></li>
+          <li><a href="https://github.com/pedroknigge/arquitectura-software-analyzer/blob/main/CHANGELOG.md">Changelog</a></li>
+          <li><a href="https://github.com/pedroknigge/arquitectura-software-analyzer/blob/main/LICENSE">MIT License</a></li>
+          <li><a href="llms.txt">llms.txt</a></li>
+          <li><a href="llms-full.txt">llms-full.txt</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Related projects</h2>
+        <ul>
+          <li><a href="https://pedroknigge.github.io/vibe-proof-auditor/">Vibe-Proof Auditor</a></li>
+          <li><a href="https://pedroknigge.github.io/documentation-manager/">Documentation Manager</a></li>
+          <li><a href="https://www.arkgate.online/">ArkGate</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Version</h2>
+        <p>0.2.0 (2026-08-30). Pre-1.0. Not a production certification and not a layer linter.</p>
+        <p>© 2026 Pedro Knigge.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

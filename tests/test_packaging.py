@@ -72,6 +72,15 @@ class PackagingTests(unittest.TestCase):
     def test_no_legacy_tree(self) -> None:
         self.assertFalse((ROOT / "legacy-grok-2026-06-27").exists())
 
+    def test_website_is_documented_and_not_skill_runtime(self) -> None:
+        skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertTrue((ROOT / "site" / "index.html").is_file())
+        self.assertNotIn("site/", skill)
+        self.assertIn("https://pedroknigge.github.io/arquitectura-software-analyzer/", readme)
+        self.assertIn("`0.2.0`", readme)
+        self.assertNotIn("`0.1.0`", readme)
+
     def test_language_policy(self) -> None:
         skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
         self.assertIn("## Language", skill)
